@@ -1,0 +1,127 @@
+namespace Vjeko.Demos.Library;
+
+codeunit 50118 Factory
+{
+    SingleInstance = true;
+
+    var
+        AuthorImplementation: Interface IAuthor;
+        AuthorImplementationDefined: Boolean;
+        GenreImplementation: Interface IGenre;
+        GenreImplementationDefined: Boolean;
+        LanguageImplementation: Interface ILanguage;
+        LanguageImplementationDefined: Boolean;
+        MemberImplementation: Interface IMember;
+        MemberImplementationDefined: Boolean;
+        PublisherImplementation: Interface IPublisher;
+        PublisherImplementationDefined: Boolean;
+        LibrarySetupImplementation: Interface ILibrarySetup;
+        LibrarySetupImplementationDefined: Boolean;
+        LibrarySetupCardImplementation: Interface ILibrarySetupCard;
+        LibrarySetupCardImplementationDefined: Boolean;
+
+    internal procedure Author(): Interface IAuthor
+    var
+        DefaultImplementation: Codeunit "Author Logic";
+    begin
+        if not AuthorImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(AuthorImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IAuthor)
+    begin
+        AuthorImplementation := Implementation;
+        AuthorImplementationDefined := true;
+    end;
+
+    internal procedure Genre(): Interface IGenre
+    var
+        DefaultImplementation: Codeunit "Genre Logic";
+    begin
+        if not GenreImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(GenreImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IGenre)
+    begin
+        GenreImplementation := Implementation;
+        GenreImplementationDefined := true;
+    end;
+
+    internal procedure Language(): Interface ILanguage
+    var
+        DefaultImplementation: Codeunit "Language Logic";
+    begin
+        if not LanguageImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(LanguageImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface ILanguage)
+    begin
+        LanguageImplementation := Implementation;
+        LanguageImplementationDefined := true;
+    end;
+
+    internal procedure Member(): Interface IMember
+    var
+        DefaultImplementation: Codeunit "Member Logic";
+    begin
+        if not MemberImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(MemberImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IMember)
+    begin
+        MemberImplementation := Implementation;
+        MemberImplementationDefined := true;
+    end;
+
+    internal procedure Publisher(): Interface IPublisher
+    var
+        DefaultImplementation: Codeunit "Publisher Logic";
+    begin
+        if not PublisherImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(PublisherImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IPublisher)
+    begin
+        PublisherImplementation := Implementation;
+        PublisherImplementationDefined := true;
+    end;
+
+    internal procedure LibrarySetup(): Interface ILibrarySetup
+    var
+        DefaultImplementation: Codeunit "Library Setup Logic";
+    begin
+        if not LibrarySetupImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(LibrarySetupImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface ILibrarySetup)
+    begin
+        LibrarySetupImplementation := Implementation;
+        LibrarySetupImplementationDefined := true;
+    end;
+
+    internal procedure LibrarySetupCard(): Interface ILibrarySetupCard
+    var
+        DefaultImplementation: Codeunit "Library Setup Card Logic";
+    begin
+        if not LibrarySetupCardImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(LibrarySetupCardImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface ILibrarySetupCard)
+    begin
+        LibrarySetupCardImplementation := Implementation;
+        LibrarySetupCardImplementationDefined := true;
+    end;
+}

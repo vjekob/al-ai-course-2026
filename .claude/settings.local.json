@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "WebSearch",
+      "WebFetch(domain:microsoft.github.io)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(git *)",
+      "mcp__al-mcp-bridge__al_bridge_build",
+      "mcp__al-mcp-bridge__al_bridge_run_tests",
+      "mcp__al-mcp-bridge__al_build",
+      "mcp__al-mcp-bridge__al_bridge_initialize"
+    ]
+  }
+}
