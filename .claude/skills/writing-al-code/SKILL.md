@@ -26,13 +26,23 @@ Every functional unit follows this shape:
 The source resolves its Logic implementation through a `Logic()` factory method that pulls from a single global Factory codeunit:
 
 ```al
+var
+    _logic: Interface IFoo;
+    _logicInitialized: Boolean;
+
 local procedure Logic(): Interface IFoo
 var
     Factory: Codeunit Factory;
 begin
-    exit(Factory.Foo());
+    if not _logicInitialized then begin
+        _logic := Factory.Foo();
+        _logicInitialized := true;
+    end;
+    exit(_logic);
 end;
 ```
+
+This pattern makes sure that each instance of a record variable holds exactly one instance of the code-behind, and that all callers — whether production code or tests — go through the same factory method to get to the behavior. The Factory codeunit is the single place that knows how to construct the code-behind, and it is the single place tests can hook into to inject a mock.
 
 The Factory codeunit is `SingleInstance = true` and holds, for each dependency, (a) an interface variable, (b) a "defined" boolean, (c) a getter that lazy-defaults to the production codeunit, and (d) an `Implement(Implementation: Interface IFoo)` overload that tests call to inject a double:
 

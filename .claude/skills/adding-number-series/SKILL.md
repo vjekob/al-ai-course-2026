@@ -155,14 +155,13 @@ If the entity doesn't yet have a data-side triplet (interface + Logic codeunit +
 
 ## 6. Data-side Logic codeunit
 
-Three pairs of public/internal procedures. The public overload is the retrieval entry point (per `writing-al-code` rule 6); the internal overload is the testable seam (per `writing-al-code` rule 5).
+Per `writing-al-code` rule 5, records are dependencies — every procedure that needs `LibrarySetup` accepts it as a `var` parameter and never operates on a local record. The public overloads exist solely to satisfy the no-`LibrarySetup` interface signature called from the table triggers; they declare a `LibrarySetup` placeholder and immediately forward to the internal seam — **no work is done on the local record before forwarding**. The internal seam takes the record by `var`, populates it via `LibrarySetup.GetOrInsert()`, and runs the business logic. Tests bypass the public overload and call the seam directly with a pre-populated temporary `LibrarySetup`; `GetOrInsert()` resolves against the temp record (its guard short-circuits, or `Get('')` finds the row the test inserted into the temp table).
 
 ```al
 procedure OnInsert(var <Entity>: Record <Entity>)
 var
     LibrarySetup: Record "<Setup>";
 begin
-    Library().GetRecordOnce(LibrarySetup);
     AssignNoFromSeries(<Entity>, LibrarySetup);
 end;
 
@@ -170,7 +169,6 @@ procedure OnValidateNo(var <Entity>: Record <Entity>; var x<Entity>: Record <Ent
 var
     LibrarySetup: Record "<Setup>";
 begin
-    Library().GetRecordOnce(LibrarySetup);
     OnValidateNo(<Entity>, x<Entity>, LibrarySetup);
 end;
 
@@ -178,7 +176,6 @@ procedure AssistEdit(var <Entity>: Record <Entity>; var x<Entity>: Record <Entit
 var
     LibrarySetup: Record "<Setup>";
 begin
-    Library().GetRecordOnce(LibrarySetup);
     exit(AssistEdit(<Entity>, x<Entity>, LibrarySetup));
 end;
 
@@ -186,6 +183,7 @@ internal procedure AssignNoFromSeries(var <Entity>: Record <Entity>; var Library
 begin
     if <Entity>."No." <> '' then
         exit;
+    LibrarySetup.GetOrInsert();
     LibrarySetup.TestField("<Entity> Nos.");
     <Entity>."No. Series" := LibrarySetup."<Entity> Nos.";
     <Entity>."No." := NoSeries().GetNextNo(LibrarySetup."<Entity> Nos.");
@@ -195,6 +193,7 @@ internal procedure OnValidateNo(var <Entity>: Record <Entity>; var x<Entity>: Re
 begin
     if <Entity>."No." = x<Entity>."No." then
         exit;
+    LibrarySetup.GetOrInsert();
     LibrarySetup.TestField("<Entity> Nos.");
     NoSeries().TestManual(LibrarySetup."<Entity> Nos.", <Entity>."No.");
     <Entity>."No. Series" := '';
@@ -204,6 +203,7 @@ internal procedure AssistEdit(var <Entity>: Record <Entity>; var x<Entity>: Reco
 var
     NewSeriesCode: Code[20];
 begin
+    LibrarySetup.GetOrInsert();
     LibrarySetup.TestField("<Entity> Nos.");
     if not NoSeries().LookupRelatedNoSeries(LibrarySetup."<Entity> Nos.", x<Entity>."No. Series", NewSeriesCode) then
         exit(false);
@@ -211,13 +211,6 @@ begin
     <Entity>."No. Series" := NewSeriesCode;
     <Entity>."No." := NoSeries().GetNextNo(NewSeriesCode);
     exit(true);
-end;
-
-local procedure Library(): Interface ILibrarySetup
-var
-    Factory: Codeunit Factory;
-begin
-    exit(Factory.LibrarySetup());
 end;
 
 local procedure NoSeries(): Interface INoSeries
@@ -228,7 +221,7 @@ begin
 end;
 ```
 
-`<Setup>` is the project's singleton setup table; the setup-side interface is `ILibrarySetup` and exposes `GetRecordOnce`. If the entity already has a data-side Logic codeunit with other procedures, extend it; do not create a new codeunit just for No. Series.
+`<Setup>` is the project's singleton setup table.
 
 The short-circuits at the top of the seams matter:
 
