@@ -13,6 +13,10 @@ table 50100 Member
         {
             Caption = 'No.';
             ToolTip = 'Specifies the unique identifier of the member.';
+            trigger OnValidate()
+            begin
+                Logic().OnValidateNo(Rec, xRec);
+            end;
         }
         field(2; Name; Text[100])
         {
@@ -41,6 +45,13 @@ table 50100 Member
             Caption = 'Blocked';
             ToolTip = 'Specifies whether the member is blocked from borrowing.';
         }
+        field(7; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the No. of this record.';
+            TableRelation = "No. Series";
+            Editable = false;
+        }
     }
 
     keys
@@ -64,6 +75,11 @@ table 50100 Member
     trigger OnInsert()
     begin
         Logic().OnInsert(Rec);
+    end;
+
+    procedure AssistEdit(var xMember: Record Member): Boolean
+    begin
+        exit(Logic().AssistEdit(Rec, xMember));
     end;
 
     local procedure Logic(): Interface IMember

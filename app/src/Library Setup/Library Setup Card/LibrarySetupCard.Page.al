@@ -39,6 +39,10 @@ page 50117 "Library Setup Card"
                 {
                     ApplicationArea = All;
                 }
+                field("Member Nos."; Rec."Member Nos.")
+                {
+                    ApplicationArea = All;
+                }
             }
         }
     }
