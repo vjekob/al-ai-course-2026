@@ -34,6 +34,7 @@ A single `Code[20]` field on the project's singleton setup table:
 field(<id>; "<Entity> Nos."; Code[20])
 {
     Caption = '<Entity> Nos.';
+    ToolTip = 'Specifies the number series used to assign numbers to <Entity> records.';
     TableRelation = "No. Series";
 }
 ```
@@ -54,6 +55,7 @@ The entity remembers which series produced its `"No."` in a literal `"No. Series
 field(<id>; "No. Series"; Code[20])
 {
     Caption = 'No. Series';
+    ToolTip = 'Specifies the number series used to assign the No. of this record.';
     TableRelation = "No. Series";
     Editable = false;
 }
@@ -72,6 +74,7 @@ end;
 field(1; "No."; Code[20])
 {
     Caption = 'No.';
+    ToolTip = 'Specifies the unique identifier of the <Entity>.';
     trigger OnValidate()
     begin
         Logic().OnValidateNo(Rec, xRec);
