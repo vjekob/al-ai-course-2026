@@ -43,6 +43,10 @@ page 50117 "Library Setup Card"
                 {
                     ApplicationArea = All;
                 }
+                field("Publisher Nos."; Rec."Publisher Nos.")
+                {
+                    ApplicationArea = All;
+                }
             }
         }
     }

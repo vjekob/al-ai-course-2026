@@ -16,7 +16,18 @@ page 50112 "Publisher Card"
             {
                 Caption = 'General';
 
-                field("No."; Rec."No.") { ApplicationArea = All; }
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    AssistEdit = true;
+
+                    trigger OnAssistEdit()
+                    begin
+                        if Rec.AssistEdit(xRec) then
+                            CurrPage.Update();
+                    end;
+                }
+                field("No. Series"; Rec."No. Series") { ApplicationArea = All; }
                 field(Name; Rec.Name) { ApplicationArea = All; }
                 field("Country Code"; Rec."Country Code") { ApplicationArea = All; }
             }

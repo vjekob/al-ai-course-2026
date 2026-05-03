@@ -1,4 +1,5 @@
 namespace Vjeko.Demos.Library;
+using Microsoft.Foundation.NoSeries;
 
 table 50100 Member
 {

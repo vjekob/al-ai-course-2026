@@ -43,6 +43,12 @@ table 50106 "Library Setup"
             ToolTip = 'Specifies the number series used to assign numbers to Member records.';
             TableRelation = "No. Series";
         }
+        field(7; "Publisher Nos."; Code[20])
+        {
+            Caption = 'Publisher Nos.';
+            ToolTip = 'Specifies the number series used to assign numbers to Publisher records.';
+            TableRelation = "No. Series";
+        }
     }
 
     keys

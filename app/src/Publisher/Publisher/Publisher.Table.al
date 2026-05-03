@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50102 Publisher
 {
     Caption = 'Publisher';
@@ -13,6 +15,11 @@ table 50102 Publisher
         {
             Caption = 'No.';
             ToolTip = 'Specifies the unique identifier of the publisher.';
+
+            trigger OnValidate()
+            begin
+                Logic().OnValidateNo(Rec, xRec);
+            end;
         }
         field(2; Name; Text[100])
         {
@@ -23,6 +30,13 @@ table 50102 Publisher
         {
             Caption = 'Country Code';
             ToolTip = 'Specifies a free-form code identifying the country of the publisher.';
+        }
+        field(4; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the No. of this record.';
+            TableRelation = "No. Series";
+            Editable = false;
         }
     }
 
@@ -44,9 +58,19 @@ table 50102 Publisher
         _logic: Interface IPublisher;
         _logicInitialized: Boolean;
 
+    trigger OnInsert()
+    begin
+        Logic().OnInsert(Rec);
+    end;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
+    end;
+
+    procedure AssistEdit(var xPublisher: Record Publisher): Boolean
+    begin
+        exit(Logic().AssistEdit(Rec, xPublisher));
     end;
 
     local procedure Logic(): Interface IPublisher
