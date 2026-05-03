@@ -10,3 +10,15 @@ This is an AL project (Business Central)
 
 Rules stated here must not be repeated across or explicitly referenced in scaffolding artifacts (skills, agents, commands, rules, etc.) No duplication applies to agentic scaffolding, not just code!
 
+# Mandatory verification after AL changes
+
+After completing a change that touches AL code, run the relevant verification agents as **sub-agents in parallel** (a single message with multiple `Agent` tool calls — one per file to be verified):
+
+- If any tests were written or modified → run `verify-coverage` once for every (SUT codeunit, test codeunit) pair affected.
+- If a mock was created or updated → run `verify-mock` once for every changed `<Name>.Mock.al`.
+- If a wrapper was created or updated → run `verify-wrapper` once for every changed wrapper interface or codeunit.
+
+A change that triggers more than one of these (e.g. wrote tests against a new mock) launches all of the relevant agents in the same parallel batch.
+
+The change is not done until every spawned agent reports `Verdict: conformant` (for `verify-mock` / `verify-wrapper`) or `Verdict: covered` (for `verify-coverage`). If any agent reports violations or gaps, address them and re-run that agent before reporting the work complete.
+

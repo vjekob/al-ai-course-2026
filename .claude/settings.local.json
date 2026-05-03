@@ -18,7 +18,9 @@
       "mcp__al-mcp-bridge__al_bridge_build",
       "mcp__al-mcp-bridge__al_bridge_run_tests",
       "mcp__al-mcp-bridge__al_build",
-      "mcp__al-mcp-bridge__al_bridge_initialize"
+      "mcp__al-mcp-bridge__al_bridge_initialize",
+      "Bash(dir /b \"E:\\\\Source\\\\Demos\")",
+      "Read(//e/Source/Demos/**)"
     ]
   }
 }

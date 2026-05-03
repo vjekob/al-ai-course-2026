@@ -39,7 +39,12 @@ For a change to an existing codeunit:
 - Add the new signatures (or change the existing ones) with empty / unmodified bodies.
 - Update the interface accordingly.
 
-The output of Stage 1 is **code that compiles and does nothing**. That is exactly what's needed to compile and link the tests written in Stage 2.
+For each Factory-injected interface the Stage 2 tests will substitute, **check whether a mock already exists** at `test/src/<Entity>/<Source>/<Name>.Mock.al` (the codeunit name is `"<Source> Mock"`):
+
+- **If a mock exists**, do not modify it. Plan the test against its existing surface and follow `using-mocks` when writing the test. Don't open `writing-mocks` — it is only for authoring a new mock.
+- **If no mock exists**, build it now per `writing-mocks` before advancing. The mock must implement the **complete eligible surface** for every method on the interface, not just the methods the upcoming test exercises (mocks are reusable, not per-test).
+
+The output of Stage 1 is **code that compiles and does nothing** — production scaffolding plus, where applicable, a complete mock for every interface the tests will inject. That is exactly what's needed to compile and link the tests written in Stage 2.
 
 ### Stage 2 — Red: write all the tests; confirm every one fails
 
