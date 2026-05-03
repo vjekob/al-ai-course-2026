@@ -1,12 +1,20 @@
 {
   "permissions": {
     "allow": [
+      "Read(//e/Source/Customers/Directions/EventRegistrationManagement/app/src/**)",
+      "Bash(Get-ChildItem \"E:\\\\Source\\\\Customers\\\\Directions\\\\EventRegistrationManagement\\\\app\\\\src\" -Recurse -Filter \"Factory.Codeunit.al\" -ErrorAction SilentlyContinue)",
       "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(rm \"C:/Users/vjeko/.claude/skills/writing-al-code/SKILL.md\")",
+      "Bash(rmdir \"C:/Users/vjeko/.claude/skills/writing-al-code\")",
       "WebSearch",
       "WebFetch(domain:microsoft.github.io)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(git -C \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\" rev-parse --is-inside-work-tree)",
+      "Bash(git -C \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\" rev-parse --show-toplevel)",
       "Bash(git *)",
+      "Bash(npx tsc *)",
+      "Bash(npm test *)",
       "mcp__al-mcp-bridge__al_bridge_build",
       "mcp__al-mcp-bridge__al_bridge_run_tests",
       "mcp__al-mcp-bridge__al_build",

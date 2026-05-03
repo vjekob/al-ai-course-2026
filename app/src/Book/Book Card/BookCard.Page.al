@@ -34,16 +34,6 @@ page 50110 "Book Card"
                 field("Publication Year"; Rec."Publication Year") { ApplicationArea = All; }
                 field(ISBN; Rec.ISBN) { ApplicationArea = All; }
             }
-            group(Accounting)
-            {
-                Caption = 'Accounting';
-
-                field("Resource No."; Rec."Resource No.")
-                {
-                    ApplicationArea = All;
-                    Importance = Promoted;
-                }
-            }
         }
     }
 }

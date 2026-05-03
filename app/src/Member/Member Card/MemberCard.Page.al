@@ -28,16 +28,6 @@ page 50108 "Member Card"
                 field("E-Mail"; Rec."E-Mail") { ApplicationArea = All; }
                 field("Phone No."; Rec."Phone No.") { ApplicationArea = All; }
             }
-            group(Accounting)
-            {
-                Caption = 'Accounting';
-
-                field("Customer No."; Rec."Customer No.")
-                {
-                    ApplicationArea = All;
-                    Importance = Promoted;
-                }
-            }
         }
     }
 }

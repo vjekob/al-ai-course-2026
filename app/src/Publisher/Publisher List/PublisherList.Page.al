@@ -19,7 +19,6 @@ page 50111 "Publisher List"
                 field("No."; Rec."No.") { ApplicationArea = All; }
                 field(Name; Rec.Name) { ApplicationArea = All; }
                 field("Country Code"; Rec."Country Code") { ApplicationArea = All; }
-                field("Vendor No."; Rec."Vendor No.") { ApplicationArea = All; }
             }
         }
     }

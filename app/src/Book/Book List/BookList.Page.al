@@ -24,7 +24,6 @@ page 50109 "Book List"
                 field("Language Code"; Rec."Language Code") { ApplicationArea = All; }
                 field("Publication Year"; Rec."Publication Year") { ApplicationArea = All; }
                 field(ISBN; Rec.ISBN) { ApplicationArea = All; }
-                field("Resource No."; Rec."Resource No.") { ApplicationArea = All; }
             }
         }
     }

@@ -22,7 +22,6 @@ page 50107 "Member List"
                 field("Phone No."; Rec."Phone No.") { ApplicationArea = All; }
                 field("Member Since"; Rec."Member Since") { ApplicationArea = All; }
                 field(Blocked; Rec.Blocked) { ApplicationArea = All; }
-                field("Customer No."; Rec."Customer No.") { ApplicationArea = All; }
             }
         }
     }

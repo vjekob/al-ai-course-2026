@@ -20,16 +20,6 @@ page 50112 "Publisher Card"
                 field(Name; Rec.Name) { ApplicationArea = All; }
                 field("Country Code"; Rec."Country Code") { ApplicationArea = All; }
             }
-            group(Accounting)
-            {
-                Caption = 'Accounting';
-
-                field("Vendor No."; Rec."Vendor No.")
-                {
-                    ApplicationArea = All;
-                    Importance = Promoted;
-                }
-            }
         }
     }
 }
