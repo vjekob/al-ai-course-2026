@@ -72,19 +72,53 @@ The interface declares only the operations the rest of this app **actually calls
 
 When a new caller needs a new operation from the same target, **add one method to the interface and one delegation to the wrapper** in the same change. Not before.
 
-## Preserve signatures exactly
+## Preserve signatures exactly — verbatim
 
-When you add a method to the interface, copy the wrapped procedure's signature verbatim:
+When you add a method to the interface, copy the wrapped procedure's signature verbatim. **This rule is critical and has no exceptions.** The interface and wrapper use the **exact identifiers** the wrapped target declares — character-for-character, casing-for-casing.
 
-- **Parameter names** match the wrapped target's parameter names. Renaming on the way through obscures the mapping at the call site.
+- **Method name** — **verbatim**. The interface procedure's name is the wrapped procedure's name, with no rename, no prefix, no suffix, no "more descriptive" alternative. `GetNextNo` stays `GetNextNo`; `TestManual` stays `TestManual`; `LookupRelatedNoSeries` stays `LookupRelatedNoSeries`. We **never** wrap a method under a different name. A renamed wrapper method is a defect — call sites must read 1:1 against the BC documentation, and "more readable" / "clearer to us" rationalisations are not a justification to deviate. If a wrapped name is awkward, it's still the name.
+- **Parameter names** — **verbatim**. Each parameter is named exactly as the wrapped target names it. No localising (`No.` → `Number`), no abbreviating, no fixing typos, no clarifying (`OldCode` → `PreviousCode`), no shortening (`DefaultHighlightedNoSeriesCode` → `DefaultCode`). Renaming obscures the mapping at the call site, makes future BC upgrades harder to track, and breaks the principle that the wrapper boundary should disappear at the call site.
 - **Types** match exactly — `Code[20]` stays `Code[20]`, `Record "Sales Header"` stays `Record "Sales Header"`. Don't substitute "close enough" types.
 - **`var` modifiers** are preserved end-to-end. A `var` parameter on the wrapped procedure must be `var` on both the interface declaration and the wrapper procedure, so out/inout semantics survive the indirection. Dropping `var` silently changes the contract.
 - **Return type** matches.
 - **Attributes** — `[TryFunction]`, `[Obsolete(...)]`, etc. — appear on both the interface declaration and the wrapper procedure.
 
-## Overloads
+The cross-check is mechanical: open BC's signature for the wrapped procedure (or this skill's preferred lookup tool, `al_symbolsearch`) and copy each token across. If you find yourself typing a different identifier than the one BC declares, stop. The wrapper exists to be invisible at the call site — making it visible by renaming or retyping defeats the abstraction.
 
-AL interfaces don't allow overloaded names. When the wrapped target has overloads and we need more than one, expose each under a **unique, descriptive name** in the interface and route each interface entry to the matching overload in the wrapper. Don't try to fold two overloads into one with optional parameters — AL doesn't have those either, and the result is two callers with different needs sharing one method.
+## Overloads — declare each one verbatim
+
+**AL interfaces support overloaded procedure names.** A single interface can declare two or more procedures with the same name as long as their parameter lists differ — exactly like overloading on a codeunit. Older guidance (including earlier revisions of this skill) said the opposite; that was wrong. Disregard it.
+
+Combined with the verbatim-name rule above, the consequence is straightforward — **when the wrapped target has overloads we use, each lives on the interface under its same wrapped name, with its own verbatim parameter list**. There is no need to invent disambiguating names, and the verbatim rule forbids it.
+
+Example. BC's `Codeunit "No. Series"` declares two `TestManual` overloads:
+
+```al
+procedure TestManual(NoSeriesCode: Code[20])
+procedure TestManual(NoSeriesCode: Code[20]; DocumentNo: Code[20])
+```
+
+A wrapper that needs both surfaces them on the interface under the **same name**, parameter lists copied verbatim from BC:
+
+```al
+interface INoSeries
+{
+    Access = Internal;
+
+    procedure TestManual(NoSeriesCode: Code[20]);
+    procedure TestManual(NoSeriesCode: Code[20]; DocumentNo: Code[20]);
+}
+```
+
+The wrapper codeunit implements each as a one-line delegation to the matching BC overload. Call sites disambiguate by parameter list, exactly as they would against BC directly. Mocks declare both overloads too (codeunits also support overloading in AL, so the mock's interface implementation and its `Expect_*` / `IsInvoked_*` / `IsInvokedWith_*` API surfaces handle each overload separately under the same root name — see `writing-mocks` for the mock side).
+
+What is still forbidden — none of these are excused by the existence of overload support:
+
+- **Don't rename to disambiguate.** `TestManual_Single` / `TestManualWithNo`, `GetNextNo_AtDate` / `GetNextNoToday`, `LookupRelatedNoSeries` / `LookupRelatedNoSeriesWithDefault` — all wrong. Renaming violates the verbatim rule, and now there is no excuse to do it: the interface supports the overload directly. Wrap each overload under its real wrapped name, full stop.
+- **Don't fold overloads into one parameterised method.** AL doesn't support optional parameters anyway, and the merged signature would no longer match any of the wrapped overloads verbatim.
+- **Don't mismatch the body.** Each interface entry calls **its own** matching BC overload, parameter-for-parameter. Lifting one overload's signature onto the interface and routing its body to a different overload of the same name is a violation — the verbatim rule applies to the body's call site as well as the interface declaration.
+
+"Surface only what you call" still applies — declare only the overloads our callers exercise today, and add new ones when a new caller needs them. The point of the verbatim rule is that **whenever** an overload is exposed, it is exposed under its wrapped name with its wrapped parameter list.
 
 ## State
 
