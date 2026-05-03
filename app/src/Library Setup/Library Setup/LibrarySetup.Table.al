@@ -33,20 +33,28 @@ table 50106 "Library Setup"
         }
     }
 
+    var
+        _logic: Interface ILibrarySetup;
+        _logicInitialized: Boolean;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
     end;
 
-    procedure GetRecordOnce()
+    procedure GetOrInsert()
     begin
-        Logic().GetRecordOnce(Rec);
+        Logic().GetOrInsert(Rec);
     end;
 
     local procedure Logic(): Interface ILibrarySetup
     var
         Factory: Codeunit Factory;
     begin
-        exit(Factory.LibrarySetup());
+        if not _logicInitialized then begin
+            _logic := Factory.LibrarySetup();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
     end;
 }

@@ -36,6 +36,10 @@ table 50104 Genre
         fieldgroup(Brick; "Code", Description) { }
     }
 
+    var
+        _logic: Interface IGenre;
+        _logicInitialized: Boolean;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
@@ -45,6 +49,10 @@ table 50104 Genre
     var
         Factory: Codeunit Factory;
     begin
-        exit(Factory.Genre());
+        if not _logicInitialized then begin
+            _logic := Factory.Genre();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
     end;
 }

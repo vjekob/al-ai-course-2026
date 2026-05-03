@@ -9,10 +9,8 @@ codeunit 50124 "Library Setup Logic" implements ILibrarySetup
         Error(CannotDeleteSetupErr);
     end;
 
-    procedure GetRecordOnce(var LibrarySetup: Record "Library Setup")
+    procedure GetOrInsert(var LibrarySetup: Record "Library Setup")
     begin
-        if LibrarySetup."Primary Key" <> '' then
-            exit;
         if not LibrarySetup.Get('') then
             InsertEmpty(LibrarySetup);
     end;

@@ -9,8 +9,6 @@ codeunit 50118 Factory
         AuthorImplementationDefined: Boolean;
         GenreImplementation: Interface IGenre;
         GenreImplementationDefined: Boolean;
-        LanguageImplementation: Interface ILanguage;
-        LanguageImplementationDefined: Boolean;
         MemberImplementation: Interface IMember;
         MemberImplementationDefined: Boolean;
         PublisherImplementation: Interface IPublisher;
@@ -50,21 +48,6 @@ codeunit 50118 Factory
     begin
         GenreImplementation := Implementation;
         GenreImplementationDefined := true;
-    end;
-
-    internal procedure Language(): Interface ILanguage
-    var
-        DefaultImplementation: Codeunit "Language Logic";
-    begin
-        if not LanguageImplementationDefined then
-            Implement(DefaultImplementation);
-        exit(LanguageImplementation);
-    end;
-
-    internal procedure Implement(Implementation: Interface ILanguage)
-    begin
-        LanguageImplementation := Implementation;
-        LanguageImplementationDefined := true;
     end;
 
     internal procedure Member(): Interface IMember

@@ -40,6 +40,10 @@ table 50102 Publisher
         fieldgroup(Brick; "No.", Name, "Country Code") { }
     }
 
+    var
+        _logic: Interface IPublisher;
+        _logicInitialized: Boolean;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
@@ -49,6 +53,10 @@ table 50102 Publisher
     var
         Factory: Codeunit Factory;
     begin
-        exit(Factory.Publisher());
+        if not _logicInitialized then begin
+            _logic := Factory.Publisher();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
     end;
 }

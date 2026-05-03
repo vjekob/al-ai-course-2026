@@ -7,6 +7,6 @@ codeunit 50125 "Library Setup Card Logic" implements ILibrarySetupCard
         Factory: Codeunit Factory;
     begin
         LibrarySetup.Reset();
-        Factory.LibrarySetup().GetRecordOnce(LibrarySetup);
+        Factory.LibrarySetup().GetOrInsert(LibrarySetup);
     end;
 }

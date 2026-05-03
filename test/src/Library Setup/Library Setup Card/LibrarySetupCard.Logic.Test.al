@@ -9,8 +9,8 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
 
     var
         Assert: Codeunit Assert;
-        CapturedFiltersOnGetRecordOnce: Text;
-        GetRecordOnceCallCount: Integer;
+        CapturedFiltersOnGetOrInsert: Text;
+        GetOrInsertCallCount: Integer;
         OnDeleteCallCount: Integer;
         ResponsePrimaryKey: Code[10];
         ResponseLoanDuration: Integer;
@@ -33,14 +33,14 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
         LibrarySetupCardLogic.OnOpenPage(LibrarySetup);
 
         // Assert
-        Assert.AreEqual(1, Stub.GetGetRecordOnceCallCount(),
-            'OnOpenPage must delegate to GetRecordOnce so the filter capture is meaningful.');
-        Assert.AreEqual('', Stub.GetCapturedFiltersOnGetRecordOnce(),
-            'OnOpenPage must Reset() the record before delegating to GetRecordOnce.');
+        Assert.AreEqual(1, Stub.GetGetOrInsertCallCount(),
+            'OnOpenPage must delegate to GetOrInsert so the filter capture is meaningful.');
+        Assert.AreEqual('', Stub.GetCapturedFiltersOnGetOrInsert(),
+            'OnOpenPage must Reset() the record before delegating to GetOrInsert.');
     end;
 
     [Test]
-    procedure OnOpenPage_StubProvidesRecord_DelegatesToGetRecordOnceAndSurfacesItsOutput()
+    procedure OnOpenPage_StubProvidesRecord_DelegatesToGetOrInsertAndSurfacesItsOutput()
     var
         LibrarySetup: Record "Library Setup" temporary;
         LibrarySetupCardLogic: Codeunit "Library Setup Card Logic";
@@ -48,7 +48,7 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
         Factory: Codeunit Factory;
     begin
         // Arrange
-        Stub.ConfigureGetRecordOnceResponse('SEEDED', 17, 4);
+        Stub.ConfigureGetOrInsertResponse('SEEDED', 17, 4);
         Factory.Implement(Stub);
         LibrarySetup."Primary Key" := 'CALLER';
         LibrarySetup."Default Loan Duration (Days)" := 99;
@@ -58,16 +58,16 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
         LibrarySetupCardLogic.OnOpenPage(LibrarySetup);
 
         // Assert
-        Assert.AreEqual(1, Stub.GetGetRecordOnceCallCount(),
-            'OnOpenPage must delegate exactly once to ILibrarySetup.GetRecordOnce.');
+        Assert.AreEqual(1, Stub.GetGetOrInsertCallCount(),
+            'OnOpenPage must delegate exactly once to ILibrarySetup.GetOrInsert.');
         Assert.AreEqual(0, Stub.GetOnDeleteCallCount(),
             'OnOpenPage must not invoke ILibrarySetup.OnDelete.');
         Assert.AreEqual('SEEDED', LibrarySetup."Primary Key",
-            'Primary Key from GetRecordOnce was not surfaced on the caller''s record.');
+            'Primary Key from GetOrInsert was not surfaced on the caller''s record.');
         Assert.AreEqual(17, LibrarySetup."Default Loan Duration (Days)",
-            'Default Loan Duration from GetRecordOnce was not surfaced on the caller''s record.');
+            'Default Loan Duration from GetOrInsert was not surfaced on the caller''s record.');
         Assert.AreEqual(4, LibrarySetup."Max Active Loans Per Member",
-            'Max Active Loans from GetRecordOnce was not surfaced on the caller''s record.');
+            'Max Active Loans from GetOrInsert was not surfaced on the caller''s record.');
     end;
 
     // --- ILibrarySetup stub implementation (recording double) ---
@@ -77,10 +77,10 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
         OnDeleteCallCount += 1;
     end;
 
-    procedure GetRecordOnce(var LibrarySetup: Record "Library Setup")
+    procedure GetOrInsert(var LibrarySetup: Record "Library Setup")
     begin
-        GetRecordOnceCallCount += 1;
-        CapturedFiltersOnGetRecordOnce := LibrarySetup.GetFilters();
+        GetOrInsertCallCount += 1;
+        CapturedFiltersOnGetOrInsert := LibrarySetup.GetFilters();
         LibrarySetup."Primary Key" := ResponsePrimaryKey;
         LibrarySetup."Default Loan Duration (Days)" := ResponseLoanDuration;
         LibrarySetup."Max Active Loans Per Member" := ResponseMaxActiveLoans;
@@ -88,21 +88,21 @@ codeunit 99160 "Library Setup Card Logic Test" implements ILibrarySetup
 
     // --- Stub configuration / inspection helpers (called by the test bodies) ---
 
-    internal procedure ConfigureGetRecordOnceResponse(PrimaryKey: Code[10]; LoanDuration: Integer; MaxActiveLoans: Integer)
+    internal procedure ConfigureGetOrInsertResponse(PrimaryKey: Code[10]; LoanDuration: Integer; MaxActiveLoans: Integer)
     begin
         ResponsePrimaryKey := PrimaryKey;
         ResponseLoanDuration := LoanDuration;
         ResponseMaxActiveLoans := MaxActiveLoans;
     end;
 
-    internal procedure GetCapturedFiltersOnGetRecordOnce(): Text
+    internal procedure GetCapturedFiltersOnGetOrInsert(): Text
     begin
-        exit(CapturedFiltersOnGetRecordOnce);
+        exit(CapturedFiltersOnGetOrInsert);
     end;
 
-    internal procedure GetGetRecordOnceCallCount(): Integer
+    internal procedure GetGetOrInsertCallCount(): Integer
     begin
-        exit(GetRecordOnceCallCount);
+        exit(GetOrInsertCallCount);
     end;
 
     internal procedure GetOnDeleteCallCount(): Integer

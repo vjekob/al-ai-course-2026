@@ -46,6 +46,10 @@ table 50103 Author
         fieldgroup(Brick; "No.", Name, Nationality) { }
     }
 
+    var
+        _logic: Interface IAuthor;
+        _logicInitialized: Boolean;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
@@ -55,6 +59,10 @@ table 50103 Author
     var
         Factory: Codeunit Factory;
     begin
-        exit(Factory.Author());
+        if not _logicInitialized then begin
+            _logic := Factory.Author();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
     end;
 }

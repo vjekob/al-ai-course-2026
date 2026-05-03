@@ -57,6 +57,10 @@ table 50100 Member
         fieldgroup(Brick; "No.", Name, "E-Mail", Blocked) { }
     }
 
+    var
+        _logic: Interface IMember;
+        _logicInitialized: Boolean;
+
     trigger OnInsert()
     begin
         Logic().OnInsert(Rec);
@@ -66,6 +70,10 @@ table 50100 Member
     var
         Factory: Codeunit Factory;
     begin
-        exit(Factory.Member());
+        if not _logicInitialized then begin
+            _logic := Factory.Member();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
     end;
 }

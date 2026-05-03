@@ -7,13 +7,13 @@
             "type": "al",
             "environmentType": "Sandbox",
             "environmentName": "sandbox",
-            "startupObjectId": 22,
-            "startupObjectType": "Page",
             "breakOnError": "All",
             "launchBrowser": true,
             "enableLongRunningSqlStatements": true,
             "enableSqlInformationDebugger": true,
-            "dependencyPublishingOption": "Default"
+            "dependencyPublishingOption": "Default",
+            "schemaUpdateMode": "Recreate",
+            "forceUpgrade": true            
         }
     ]
 }

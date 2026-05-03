@@ -9,7 +9,6 @@ permissionset 50149 LibraryManagement
         tabledata Author = RIMD,
         tabledata Book = RIMD,
         tabledata Genre = RIMD,
-        tabledata Language = RIMD,
         tabledata "Library Setup" = RIMD,
         tabledata Member = RIMD,
         tabledata Publisher = RIMD;

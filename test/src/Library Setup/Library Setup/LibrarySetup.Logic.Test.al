@@ -27,29 +27,7 @@ codeunit 99150 "Library Setup Logic Test"
     end;
 
     [Test]
-    procedure GetRecordOnce_PrimaryKeyAlreadyPopulated_LeavesRecordAndStoreUntouched()
-    var
-        LibrarySetup: Record "Library Setup" temporary;
-        LibrarySetupLogic: Codeunit "Library Setup Logic";
-    begin
-        // Arrange
-        LibrarySetup."Primary Key" := 'EXISTING';
-        LibrarySetup."Default Loan Duration (Days)" := 14;
-        LibrarySetup."Max Active Loans Per Member" := 5;
-
-        // Act
-        LibrarySetupLogic.GetRecordOnce(LibrarySetup);
-
-        // Assert
-        Assert.AreEqual('EXISTING', LibrarySetup."Primary Key", 'Primary Key should remain unchanged when already populated.');
-        Assert.AreEqual(14, LibrarySetup."Default Loan Duration (Days)", 'Default Loan Duration should not be reset by Init when early-exit applies.');
-        Assert.AreEqual(5, LibrarySetup."Max Active Loans Per Member", 'Max Active Loans should not be reset by Init when early-exit applies.');
-        LibrarySetup.Reset();
-        Assert.RecordCount(LibrarySetup, 0);
-    end;
-
-    [Test]
-    procedure GetRecordOnce_EmptyKeyAndStoredRecordExists_LoadsStoredFieldValuesOntoParameter()
+    procedure GetOrInsert_EmptyKeyAndStoredRecordExists_LoadsStoredFieldValuesOntoParameter()
     var
         LibrarySetup: Record "Library Setup" temporary;
         LibrarySetupLogic: Codeunit "Library Setup Logic";
@@ -62,7 +40,7 @@ codeunit 99150 "Library Setup Logic Test"
         Clear(LibrarySetup);
 
         // Act
-        LibrarySetupLogic.GetRecordOnce(LibrarySetup);
+        LibrarySetupLogic.GetOrInsert(LibrarySetup);
 
         // Assert
         Assert.AreEqual('', LibrarySetup."Primary Key", 'Primary Key should be the empty key after Get.');
@@ -73,7 +51,7 @@ codeunit 99150 "Library Setup Logic Test"
     end;
 
     [Test]
-    procedure GetRecordOnce_EmptyKeyAndNoStoredRecord_InsertsNewRowKeyedByEmptyString()
+    procedure GetOrInsert_EmptyKeyAndNoStoredRecord_InsertsNewRowKeyedByEmptyString()
     var
         LibrarySetup: Record "Library Setup" temporary;
         LibrarySetupLogic: Codeunit "Library Setup Logic";
@@ -82,7 +60,7 @@ codeunit 99150 "Library Setup Logic Test"
         LibrarySetup."Primary Key" := '';
 
         // Act
-        LibrarySetupLogic.GetRecordOnce(LibrarySetup);
+        LibrarySetupLogic.GetOrInsert(LibrarySetup);
 
         // Assert
         LibrarySetup.Reset();
