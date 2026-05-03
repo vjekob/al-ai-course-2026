@@ -19,6 +19,8 @@ codeunit 50118 Factory
         LibrarySetupImplementationDefined: Boolean;
         LibrarySetupCardImplementation: Interface ILibrarySetupCard;
         LibrarySetupCardImplementationDefined: Boolean;
+        NoSeriesImplementation: Interface INoSeries;
+        NoSeriesImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -123,5 +125,20 @@ codeunit 50118 Factory
     begin
         LibrarySetupCardImplementation := Implementation;
         LibrarySetupCardImplementationDefined := true;
+    end;
+
+    internal procedure NoSeries(): Interface INoSeries
+    var
+        DefaultImplementation: Codeunit "No. Series Wrapper";
+    begin
+        if NoSeriesImplementationDefined then
+            exit(NoSeriesImplementation);
+        exit(DefaultImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface INoSeries)
+    begin
+        NoSeriesImplementation := Implementation;
+        NoSeriesImplementationDefined := true;
     end;
 }
