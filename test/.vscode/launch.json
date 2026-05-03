@@ -12,8 +12,7 @@
             "enableLongRunningSqlStatements": true,
             "enableSqlInformationDebugger": true,
             "dependencyPublishingOption": "Default",
-            "schemaUpdateMode": "Recreate",
-            "forceUpgrade": true            
+            "schemaUpdateMode": "ForceSync"  
         }
     ]
 }

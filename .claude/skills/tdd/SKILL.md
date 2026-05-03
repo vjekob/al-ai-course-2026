@@ -21,6 +21,12 @@ Do not apply to:
 
 If the change has *both* a layout and a logic component, apply this workflow to the logic part only.
 
+## Always run the full test suite
+
+Every time this workflow says "run the tests" — Stage 2's red, Stage 3's green, every iteration in Stage 4, every mutant in Stage 5 — run **all** tests, not a targeted subset. Even when the tooling can execute a single test codeunit or a single method, do not use that capability here.
+
+A targeted run only proves the tests you picked still behave as expected. A full run also proves the change did not break anything elsewhere — which is half the point of having a suite. TDD's safety net is the *whole* net; running a corner of it defeats the workflow.
+
 ## The five stages
 
 A change moves through these stages **in order**. Do not skip; do not interleave.

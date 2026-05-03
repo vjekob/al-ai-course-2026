@@ -7,6 +7,8 @@ codeunit 50118 Factory
     var
         AuthorImplementation: Interface IAuthor;
         AuthorImplementationDefined: Boolean;
+        BookImplementation: Interface IBook;
+        BookImplementationDefined: Boolean;
         GenreImplementation: Interface IGenre;
         GenreImplementationDefined: Boolean;
         MemberImplementation: Interface IMember;
@@ -33,6 +35,21 @@ codeunit 50118 Factory
     begin
         AuthorImplementation := Implementation;
         AuthorImplementationDefined := true;
+    end;
+
+    internal procedure Book(): Interface IBook
+    var
+        DefaultImplementation: Codeunit "Book Logic";
+    begin
+        if not BookImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBook)
+    begin
+        BookImplementation := Implementation;
+        BookImplementationDefined := true;
     end;
 
     internal procedure Genre(): Interface IGenre

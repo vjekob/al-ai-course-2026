@@ -35,6 +35,10 @@ page 50117 "Library Setup Card"
                 {
                     ApplicationArea = All;
                 }
+                field("Book Nos."; Rec."Book Nos.")
+                {
+                    ApplicationArea = All;
+                }
             }
         }
     }

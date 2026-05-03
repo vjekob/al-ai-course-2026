@@ -1,4 +1,5 @@
 namespace Vjeko.Demos.Library;
+using Microsoft.Foundation.NoSeries;
 using System.Globalization;
 
 table 50101 Book
@@ -14,6 +15,11 @@ table 50101 Book
         {
             Caption = 'No.';
             ToolTip = 'Specifies the unique identifier of the book.';
+
+            trigger OnValidate()
+            begin
+                Logic().OnValidateNo(Rec, xRec);
+            end;
         }
         field(2; Title; Text[100])
         {
@@ -55,6 +61,13 @@ table 50101 Book
             Caption = 'Publication Year';
             ToolTip = 'Specifies the year the book was published.';
         }
+        field(9; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the No. of this record.';
+            TableRelation = "No. Series";
+            Editable = false;
+        }
     }
 
     keys
@@ -73,4 +86,28 @@ table 50101 Book
         fieldgroup(Brick; "No.", Title, "Author No.", "Publisher No.") { }
     }
 
+    var
+        _logic: Interface IBook;
+        _logicInitialized: Boolean;
+
+    trigger OnInsert()
+    begin
+        Logic().OnInsert(Rec);
+    end;
+
+    procedure AssistEdit(var xBook: Record Book): Boolean
+    begin
+        exit(Logic().AssistEdit(Rec, xBook));
+    end;
+
+    local procedure Logic(): Interface IBook
+    var
+        Factory: Codeunit Factory;
+    begin
+        if not _logicInitialized then begin
+            _logic := Factory.Book();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
+    end;
 }

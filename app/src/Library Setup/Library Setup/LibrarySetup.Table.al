@@ -31,6 +31,12 @@ table 50106 "Library Setup"
             ToolTip = 'Specifies the number series used to assign numbers to Author records.';
             TableRelation = "No. Series";
         }
+        field(5; "Book Nos."; Code[20])
+        {
+            Caption = 'Book Nos.';
+            ToolTip = 'Specifies the number series used to assign numbers to Book records.';
+            TableRelation = "No. Series";
+        }
     }
 
     keys

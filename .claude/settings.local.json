@@ -26,7 +26,13 @@
       "Bash(Select-Object FullName)",
       "PowerShell(Get-ChildItem -Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\src\" -Directory | ForEach-Object { Write-Host $_.Name })",
       "mcp__al-mcp-bridge__al_symbolsearch",
-      "mcp__al-mcp-bridge__al_getdiagnostics"
+      "mcp__al-mcp-bridge__al_getdiagnostics",
+      "PowerShell(cmd /c dir /a /b \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\.vscode\")",
+      "PowerShell(Test-Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\"; cmd /c dir /a /b \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\")",
+      "PowerShell(cmd /c dir /a /b \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\")",
+      "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\")",
+      "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\" 2>$null; cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\")",
+      "PowerShell(Copy-Item *)"
     ]
   }
 }
