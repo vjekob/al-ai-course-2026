@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50106 "Library Setup"
 {
     Caption = 'Library Setup';
@@ -22,6 +24,12 @@ table 50106 "Library Setup"
             Caption = 'Max Active Loans Per Member';
             ToolTip = 'Specifies the maximum number of books a single member may have on loan at the same time.';
             MinValue = 0;
+        }
+        field(4; "Author Nos."; Code[20])
+        {
+            Caption = 'Author Nos.';
+            ToolTip = 'Specifies the number series used to assign numbers to Author records.';
+            TableRelation = "No. Series";
         }
     }
 

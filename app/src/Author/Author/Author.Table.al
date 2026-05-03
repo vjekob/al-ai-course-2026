@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50103 Author
 {
     Caption = 'Author';
@@ -13,6 +15,11 @@ table 50103 Author
         {
             Caption = 'No.';
             ToolTip = 'Specifies the unique identifier of the author.';
+
+            trigger OnValidate()
+            begin
+                Logic().OnValidateNo(Rec, xRec);
+            end;
         }
         field(2; Name; Text[100])
         {
@@ -28,6 +35,13 @@ table 50103 Author
         {
             Caption = 'Nationality';
             ToolTip = 'Specifies a free-form code describing the nationality of the author.';
+        }
+        field(5; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the No. of this record.';
+            TableRelation = "No. Series";
+            Editable = false;
         }
     }
 
@@ -50,9 +64,19 @@ table 50103 Author
         _logic: Interface IAuthor;
         _logicInitialized: Boolean;
 
+    trigger OnInsert()
+    begin
+        Logic().OnInsert(Rec);
+    end;
+
     trigger OnDelete()
     begin
         Logic().OnDelete(Rec);
+    end;
+
+    procedure AssistEdit(var xAuthor: Record Author): Boolean
+    begin
+        exit(Logic().AssistEdit(Rec, xAuthor));
     end;
 
     local procedure Logic(): Interface IAuthor

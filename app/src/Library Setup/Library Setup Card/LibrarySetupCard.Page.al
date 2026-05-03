@@ -27,6 +27,15 @@ page 50117 "Library Setup Card"
                     ApplicationArea = All;
                 }
             }
+            group("Number Series")
+            {
+                Caption = 'Number Series';
+
+                field("Author Nos."; Rec."Author Nos.")
+                {
+                    ApplicationArea = All;
+                }
+            }
         }
     }
 

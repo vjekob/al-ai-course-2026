@@ -25,7 +25,8 @@
       "Bash(Get-ChildItem -Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\" -Recurse)",
       "Bash(Select-Object FullName)",
       "PowerShell(Get-ChildItem -Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\src\" -Directory | ForEach-Object { Write-Host $_.Name })",
-      "mcp__al-mcp-bridge__al_symbolsearch"
+      "mcp__al-mcp-bridge__al_symbolsearch",
+      "mcp__al-mcp-bridge__al_getdiagnostics"
     ]
   }
 }
