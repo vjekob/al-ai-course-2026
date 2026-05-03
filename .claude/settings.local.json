@@ -20,7 +20,12 @@
       "mcp__al-mcp-bridge__al_build",
       "mcp__al-mcp-bridge__al_bridge_initialize",
       "Bash(dir /b \"E:\\\\Source\\\\Demos\")",
-      "Read(//e/Source/Demos/**)"
+      "Read(//e/Source/Demos/**)",
+      "Bash(Get-ChildItem -Recurse -Name \"*.al\")",
+      "Bash(Get-ChildItem -Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\" -Recurse)",
+      "Bash(Select-Object FullName)",
+      "PowerShell(Get-ChildItem -Path \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\src\" -Directory | ForEach-Object { Write-Host $_.Name })",
+      "mcp__al-mcp-bridge__al_symbolsearch"
     ]
   }
 }
