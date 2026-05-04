@@ -5,8 +5,9 @@ codeunit 50157 "Book Journal Line Logic" implements IBookJournalLine
     procedure OnInsert(var BookJournalLine: Record "Book Journal Line")
     var
         BookJournalBatch: Record "Book Journal Batch";
+        LastBookJournalLine: Record "Book Journal Line";
     begin
-        AssignNoFromSeries(BookJournalLine, BookJournalBatch);
+        AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
     end;
 
     procedure OnValidateDocumentNo(var BookJournalLine: Record "Book Journal Line"; var xBookJournalLine: Record "Book Journal Line")
@@ -23,14 +24,29 @@ codeunit 50157 "Book Journal Line Logic" implements IBookJournalLine
         exit(AssistEditDocumentNo(BookJournalLine, xBookJournalLine, BookJournalBatch));
     end;
 
-    internal procedure AssignNoFromSeries(var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch")
+    internal procedure AssignNoFromSeries(var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var LastBookJournalLine: Record "Book Journal Line")
     begin
         if BookJournalLine."Document No." <> '' then
+            exit;
+        if TryInheritFromLastLine(BookJournalLine, LastBookJournalLine) then
             exit;
         BookJournalBatch.Get(BookJournalLine."Journal Template Name", BookJournalLine."Journal Batch Name");
         BookJournalBatch.TestField("No. Series");
         BookJournalLine."No. Series" := BookJournalBatch."No. Series";
         BookJournalLine."Document No." := NoSeries().GetNextNo(BookJournalBatch."No. Series");
+    end;
+
+    local procedure TryInheritFromLastLine(var BookJournalLine: Record "Book Journal Line"; var LastBookJournalLine: Record "Book Journal Line"): Boolean
+    begin
+        LastBookJournalLine.SetRange("Journal Template Name", BookJournalLine."Journal Template Name");
+        LastBookJournalLine.SetRange("Journal Batch Name", BookJournalLine."Journal Batch Name");
+        if not LastBookJournalLine.FindLast() then
+            exit(false);
+        if LastBookJournalLine."Document No." = '' then
+            exit(false);
+        BookJournalLine."Document No." := LastBookJournalLine."Document No.";
+        BookJournalLine."No. Series" := LastBookJournalLine."No. Series";
+        exit(true);
     end;
 
     internal procedure OnValidateDocumentNo(var BookJournalLine: Record "Book Journal Line"; var xBookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch")

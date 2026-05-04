@@ -11,10 +11,11 @@ codeunit 99200 "Book Journal Line Logic Test"
         Assert: Codeunit Assert;
 
     [Test]
-    procedure AssignNoFromSeries_DocumentNoIsBlankAndSeriesConfigured_AssignsNextNoAndStoresSeriesCode()
+    procedure AssignNoFromSeries_DocumentNoIsBlankAndBatchEmptyAndSeriesConfigured_AssignsNextNoAndStoresSeriesCode()
     var
         BookJournalLine: Record "Book Journal Line" temporary;
         BookJournalBatch: Record "Book Journal Batch" temporary;
+        LastBookJournalLine: Record "Book Journal Line" temporary;
         SUT: Codeunit "Book Journal Line Logic";
         Mock: Codeunit "No. Series Mock";
         Factory: Codeunit Factory;
@@ -31,7 +32,7 @@ codeunit 99200 "Book Journal Line Logic Test"
         BookJournalLine."Document No." := '';
 
         // Act
-        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch);
+        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
 
         // Assert
         Assert.AreEqual('D001', BookJournalLine."Document No.", 'Line "Document No." should be set to next number from series.');
@@ -40,10 +41,11 @@ codeunit 99200 "Book Journal Line Logic Test"
     end;
 
     [Test]
-    procedure AssignNoFromSeries_DocumentNoIsBlankAndSeriesNotConfigured_ErrorsOnNoSeriesTestField()
+    procedure AssignNoFromSeries_DocumentNoIsBlankAndBatchEmptyAndSeriesNotConfigured_ErrorsOnNoSeriesTestField()
     var
         BookJournalLine: Record "Book Journal Line" temporary;
         BookJournalBatch: Record "Book Journal Batch" temporary;
+        LastBookJournalLine: Record "Book Journal Line" temporary;
         SUT: Codeunit "Book Journal Line Logic";
         Mock: Codeunit "No. Series Mock";
         Factory: Codeunit Factory;
@@ -59,7 +61,7 @@ codeunit 99200 "Book Journal Line Logic Test"
         BookJournalLine."Document No." := '';
 
         // Act
-        asserterror SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch);
+        asserterror SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
 
         // Assert
         Assert.ExpectedError('No. Series');
@@ -71,6 +73,7 @@ codeunit 99200 "Book Journal Line Logic Test"
     var
         BookJournalLine: Record "Book Journal Line" temporary;
         BookJournalBatch: Record "Book Journal Batch" temporary;
+        LastBookJournalLine: Record "Book Journal Line" temporary;
         SUT: Codeunit "Book Journal Line Logic";
         Mock: Codeunit "No. Series Mock";
         Factory: Codeunit Factory;
@@ -87,12 +90,89 @@ codeunit 99200 "Book Journal Line Logic Test"
         BookJournalLine."No. Series" := '';
 
         // Act
-        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch);
+        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
 
         // Assert
         Assert.AreEqual('TYPED', BookJournalLine."Document No.", 'Line "Document No." must remain untouched when already assigned.');
         Assert.AreEqual('', BookJournalLine."No. Series", 'Line "No. Series" must remain untouched when "Document No." was already assigned.');
         Assert.IsFalse(Mock.IsInvoked_GetNextNo(), 'GetNextNo must not be invoked when "Document No." is already assigned.');
+    end;
+
+    [Test]
+    procedure AssignNoFromSeries_DocumentNoIsBlankAndPreviousLineHasBlankDocumentNo_FallsThroughToSeriesAndAssignsNextNo()
+    var
+        BookJournalLine: Record "Book Journal Line" temporary;
+        BookJournalBatch: Record "Book Journal Batch" temporary;
+        LastBookJournalLine: Record "Book Journal Line" temporary;
+        SUT: Codeunit "Book Journal Line Logic";
+        Mock: Codeunit "No. Series Mock";
+        Factory: Codeunit Factory;
+    begin
+        // Arrange
+        Factory.Implement(Mock);
+        BookJournalBatch."Journal Template Name" := 'TPL';
+        BookJournalBatch.Name := 'BAT';
+        BookJournalBatch."No. Series" := 'JNL';
+        BookJournalBatch.Insert();
+        LastBookJournalLine."Journal Template Name" := 'TPL';
+        LastBookJournalLine."Journal Batch Name" := 'BAT';
+        LastBookJournalLine."Line No." := 10000;
+        LastBookJournalLine."Document No." := '';
+        LastBookJournalLine."No. Series" := '';
+        LastBookJournalLine.Insert();
+        Mock.Expect_GetNextNo('D001');
+        BookJournalLine."Journal Template Name" := 'TPL';
+        BookJournalLine."Journal Batch Name" := 'BAT';
+        BookJournalLine."Document No." := '';
+
+        // Act
+        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
+
+        // Assert
+        Assert.AreEqual('D001', BookJournalLine."Document No.", 'Line "Document No." should be assigned from series when previous line has blank Document No.');
+        Assert.AreEqual('JNL', BookJournalLine."No. Series", 'Line "No. Series" should be the batch''s configured series when previous line has blank Document No.');
+        Assert.IsTrue(Mock.IsInvokedWith_GetNextNo('JNL'), 'GetNextNo should be invoked with the batch''s "No. Series" when previous line has blank Document No.');
+    end;
+
+    [Test]
+    procedure AssignNoFromSeries_DocumentNoIsBlankAndPreviousLineExists_InheritsDocumentNoAndSeriesAndDoesNotInvokeSeries()
+    var
+        BookJournalLine: Record "Book Journal Line" temporary;
+        BookJournalBatch: Record "Book Journal Batch" temporary;
+        LastBookJournalLine: Record "Book Journal Line" temporary;
+        SUT: Codeunit "Book Journal Line Logic";
+        Mock: Codeunit "No. Series Mock";
+        Factory: Codeunit Factory;
+    begin
+        // Arrange
+        Factory.Implement(Mock);
+        BookJournalBatch."Journal Template Name" := 'TPL';
+        BookJournalBatch.Name := 'BAT';
+        BookJournalBatch."No. Series" := 'JNL';
+        BookJournalBatch.Insert();
+        LastBookJournalLine."Journal Template Name" := 'TPL';
+        LastBookJournalLine."Journal Batch Name" := 'BAT';
+        LastBookJournalLine."Line No." := 10000;
+        LastBookJournalLine."Document No." := 'PREV';
+        LastBookJournalLine."No. Series" := 'JNL';
+        LastBookJournalLine.Insert();
+        LastBookJournalLine."Journal Template Name" := 'OTHER';
+        LastBookJournalLine."Journal Batch Name" := 'OTHER';
+        LastBookJournalLine."Line No." := 20000;
+        LastBookJournalLine."Document No." := 'WRONG';
+        LastBookJournalLine."No. Series" := 'WRONG';
+        LastBookJournalLine.Insert();
+        BookJournalLine."Journal Template Name" := 'TPL';
+        BookJournalLine."Journal Batch Name" := 'BAT';
+        BookJournalLine."Document No." := '';
+
+        // Act
+        SUT.AssignNoFromSeries(BookJournalLine, BookJournalBatch, LastBookJournalLine);
+
+        // Assert
+        Assert.AreEqual('PREV', BookJournalLine."Document No.", 'Line "Document No." should inherit the previous line''s Document No.');
+        Assert.AreEqual('JNL', BookJournalLine."No. Series", 'Line "No. Series" should inherit the previous line''s No. Series.');
+        Assert.IsFalse(Mock.IsInvoked_GetNextNo(), 'GetNextNo must not be invoked when a previous line in the batch already has a Document No.');
     end;
 
     [Test]
