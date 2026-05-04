@@ -21,6 +21,8 @@ codeunit 50118 Factory
         LibrarySetupCardImplementationDefined: Boolean;
         NoSeriesImplementation: Interface INoSeries;
         NoSeriesImplementationDefined: Boolean;
+        LibraryActivitiesImplementation: Interface ILibraryActivities;
+        LibraryActivitiesImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -140,5 +142,20 @@ codeunit 50118 Factory
     begin
         NoSeriesImplementation := Implementation;
         NoSeriesImplementationDefined := true;
+    end;
+
+    internal procedure LibraryActivities(): Interface ILibraryActivities
+    var
+        DefaultImplementation: Codeunit "Library Activities Logic";
+    begin
+        if not LibraryActivitiesImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(LibraryActivitiesImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface ILibraryActivities)
+    begin
+        LibraryActivitiesImplementation := Implementation;
+        LibraryActivitiesImplementationDefined := true;
     end;
 }
