@@ -33,7 +33,11 @@
       "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\")",
       "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\" 2>$null; cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\")",
       "PowerShell(Copy-Item *)",
-      "Bash(xxd \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\src\\\\Permissions\\\\LibraryManagement.PermissionSet.al\")"
+      "Bash(xxd \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\src\\\\Permissions\\\\LibraryManagement.PermissionSet.al\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'app/src' -Recurse -Directory | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'app/src/Documents/Loan/Header/Loan Card', 'app/src/Documents/Loan/Header/Loan Header', 'app/src/Documents/Loan/Header/Loan List', 'app/src/Journals/Book Journal/Book Journal', 'app/src/Journals/Book Journal/Book Journal Batch', 'app/src/Journals/Book Journal/Book Journal Template' -File | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -Directory -ErrorAction SilentlyContinue | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName\")"
     ]
   }
 }

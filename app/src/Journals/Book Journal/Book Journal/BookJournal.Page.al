@@ -14,6 +14,31 @@ page 50145 "Book Journal"
     {
         area(content)
         {
+            group(Batch)
+            {
+                Caption = 'Batch';
+                ShowCaption = false;
+
+                field(CurrentBatchName; CurrentBatchName)
+                {
+                    ApplicationArea = All;
+                    Caption = 'Batch Name';
+                    Lookup = true;
+                    ToolTip = 'Specifies the name of the journal batch shown on this worksheet.';
+
+                    trigger OnLookup(var Text: Text): Boolean
+                    begin
+                        Logic().LookupBatch(Rec, CurrentTemplateName, CurrentBatchName);
+                        CurrPage.Update(false);
+                    end;
+
+                    trigger OnValidate()
+                    begin
+                        Logic().ValidateBatch(Rec, CurrentTemplateName, CurrentBatchName);
+                        CurrPage.Update(false);
+                    end;
+                }
+            }
             repeater(Lines)
             {
                 field("Posting Date"; Rec."Posting Date") { ApplicationArea = All; }
@@ -31,4 +56,20 @@ page 50145 "Book Journal"
             }
         }
     }
+
+    trigger OnOpenPage()
+    begin
+        Logic().OpenJournal(Rec, CurrentTemplateName, CurrentBatchName);
+    end;
+
+    var
+        CurrentTemplateName: Code[10];
+        CurrentBatchName: Code[10];
+
+    local procedure Logic(): Interface IBookJournal
+    var
+        Factory: Codeunit Factory;
+    begin
+        exit(Factory.BookJournal());
+    end;
 }

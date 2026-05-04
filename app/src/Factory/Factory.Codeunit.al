@@ -23,6 +23,12 @@ codeunit 50118 Factory
         NoSeriesImplementationDefined: Boolean;
         LibraryActivitiesImplementation: Interface ILibraryActivities;
         LibraryActivitiesImplementationDefined: Boolean;
+        BookJournalTemplateImplementation: Interface IBookJournalTemplate;
+        BookJournalTemplateImplementationDefined: Boolean;
+        BookJournalBatchImplementation: Interface IBookJournalBatch;
+        BookJournalBatchImplementationDefined: Boolean;
+        BookJournalImplementation: Interface IBookJournal;
+        BookJournalImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -157,5 +163,50 @@ codeunit 50118 Factory
     begin
         LibraryActivitiesImplementation := Implementation;
         LibraryActivitiesImplementationDefined := true;
+    end;
+
+    internal procedure BookJournalTemplate(): Interface IBookJournalTemplate
+    var
+        DefaultImplementation: Codeunit "Book Journal Template Logic";
+    begin
+        if not BookJournalTemplateImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalTemplateImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournalTemplate)
+    begin
+        BookJournalTemplateImplementation := Implementation;
+        BookJournalTemplateImplementationDefined := true;
+    end;
+
+    internal procedure BookJournalBatch(): Interface IBookJournalBatch
+    var
+        DefaultImplementation: Codeunit "Book Journal Batch Logic";
+    begin
+        if not BookJournalBatchImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalBatchImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournalBatch)
+    begin
+        BookJournalBatchImplementation := Implementation;
+        BookJournalBatchImplementationDefined := true;
+    end;
+
+    internal procedure BookJournal(): Interface IBookJournal
+    var
+        DefaultImplementation: Codeunit "Book Journal Logic";
+    begin
+        if not BookJournalImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournal)
+    begin
+        BookJournalImplementation := Implementation;
+        BookJournalImplementationDefined := true;
     end;
 }

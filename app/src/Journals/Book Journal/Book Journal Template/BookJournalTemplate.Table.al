@@ -41,4 +41,24 @@ table 50132 "Book Journal Template"
             Clustered = true;
         }
     }
+
+    var
+        _logic: Interface IBookJournalTemplate;
+        _logicInitialized: Boolean;
+
+    procedure EnsureDefault()
+    begin
+        Logic().EnsureDefault(Rec);
+    end;
+
+    local procedure Logic(): Interface IBookJournalTemplate
+    var
+        Factory: Codeunit Factory;
+    begin
+        if not _logicInitialized then begin
+            _logic := Factory.BookJournalTemplate();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
+    end;
 }

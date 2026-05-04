@@ -42,4 +42,24 @@ table 50133 "Book Journal Batch"
             Clustered = true;
         }
     }
+
+    var
+        _logic: Interface IBookJournalBatch;
+        _logicInitialized: Boolean;
+
+    procedure EnsureDefault(TemplateName: Code[10])
+    begin
+        Logic().EnsureDefault(Rec, TemplateName);
+    end;
+
+    local procedure Logic(): Interface IBookJournalBatch
+    var
+        Factory: Codeunit Factory;
+    begin
+        if not _logicInitialized then begin
+            _logic := Factory.BookJournalBatch();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
+    end;
 }

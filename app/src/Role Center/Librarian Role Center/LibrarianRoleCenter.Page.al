@@ -47,6 +47,25 @@ page 50153 "Librarian Role Center"
                     RunObject = page "Book Journal";
                 }
             }
+            group(Journals)
+            {
+                Caption = 'Journals';
+
+                action(BookJournalTemplates)
+                {
+                    Caption = 'Book Journal Templates';
+                    ToolTip = 'Set up book journal templates.';
+                    ApplicationArea = All;
+                    RunObject = page "Book Journal Templates";
+                }
+                action(BookJournalBatches)
+                {
+                    Caption = 'Book Journal Batches';
+                    ToolTip = 'Set up book journal batches for the journal templates.';
+                    ApplicationArea = All;
+                    RunObject = page "Book Journal Batches";
+                }
+            }
             group(MasterData)
             {
                 Caption = 'Master Data';
