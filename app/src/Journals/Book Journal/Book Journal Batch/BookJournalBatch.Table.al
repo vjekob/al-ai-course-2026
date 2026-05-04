@@ -1,0 +1,45 @@
+namespace Vjeko.Demos.Library;
+
+table 50133 "Book Journal Batch"
+{
+    Caption = 'Book Journal Batch';
+    DataClassification = CustomerContent;
+    LookupPageId = "Book Journal Batches";
+    DrillDownPageId = "Book Journal Batches";
+
+    fields
+    {
+        field(1; "Journal Template Name"; Code[10])
+        {
+            Caption = 'Journal Template Name';
+            ToolTip = 'Specifies the journal template this batch belongs to.';
+            TableRelation = "Book Journal Template".Name;
+            NotBlank = true;
+        }
+        field(2; Name; Code[10])
+        {
+            Caption = 'Name';
+            ToolTip = 'Specifies the name of the journal batch.';
+            NotBlank = true;
+        }
+        field(3; Description; Text[80])
+        {
+            Caption = 'Description';
+            ToolTip = 'Specifies a description for the journal batch.';
+        }
+        field(4; "Reason Code"; Code[10])
+        {
+            Caption = 'Reason Code';
+            ToolTip = 'Specifies the default reason code applied to entries posted from this batch.';
+            TableRelation = Microsoft.Foundation.AuditCodes."Reason Code";
+        }
+    }
+
+    keys
+    {
+        key(PK; "Journal Template Name", Name)
+        {
+            Clustered = true;
+        }
+    }
+}

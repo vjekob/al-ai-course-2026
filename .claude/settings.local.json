@@ -32,7 +32,8 @@
       "PowerShell(cmd /c dir /a /b \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\")",
       "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\test\\\\.alpackages\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\")",
       "PowerShell(cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\Vjeko.com_Demo Library Management_1.0.0.0.app\" 2>$null; cmd /c dir /tw \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\")",
-      "PowerShell(Copy-Item *)"
+      "PowerShell(Copy-Item *)",
+      "Bash(xxd \"E:\\\\Source\\\\Demos\\\\2026-05 Companial\\\\app\\\\src\\\\Permissions\\\\LibraryManagement.PermissionSet.al\")"
     ]
   }
 }
