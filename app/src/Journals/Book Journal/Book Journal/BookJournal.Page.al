@@ -43,7 +43,17 @@ page 50145 "Book Journal"
             {
                 field("Posting Date"; Rec."Posting Date") { ApplicationArea = All; }
                 field("Document Date"; Rec."Document Date") { ApplicationArea = All; }
-                field("Document No."; Rec."Document No.") { ApplicationArea = All; }
+                field("Document No."; Rec."Document No.")
+                {
+                    ApplicationArea = All;
+                    AssistEdit = true;
+
+                    trigger OnAssistEdit()
+                    begin
+                        if Rec.AssistEditDocumentNo(xRec) then
+                            CurrPage.Update();
+                    end;
+                }
                 field("Entry Type"; Rec."Entry Type") { ApplicationArea = All; }
                 field("Book No."; Rec."Book No.") { ApplicationArea = All; }
                 field(Description; Rec.Description) { ApplicationArea = All; }

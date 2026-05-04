@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50133 "Book Journal Batch"
 {
     Caption = 'Book Journal Batch';
@@ -32,6 +34,12 @@ table 50133 "Book Journal Batch"
             Caption = 'Reason Code';
             ToolTip = 'Specifies the default reason code applied to entries posted from this batch.';
             TableRelation = Microsoft.Foundation.AuditCodes."Reason Code";
+        }
+        field(5; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign Document No. to lines created in this batch.';
+            TableRelation = "No. Series";
         }
     }
 

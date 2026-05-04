@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50134 "Book Journal Line"
 {
     Caption = 'Book Journal Line';
@@ -38,6 +40,11 @@ table 50134 "Book Journal Line"
         {
             Caption = 'Document No.';
             ToolTip = 'Specifies the document number assigned to this line.';
+
+            trigger OnValidate()
+            begin
+                Logic().OnValidateDocumentNo(Rec, xRec);
+            end;
         }
         field(7; "Entry Type"; Enum "Book Entry Type")
         {
@@ -89,6 +96,13 @@ table 50134 "Book Journal Line"
             ToolTip = 'Specifies the reason code that explains why this line is recorded.';
             TableRelation = Microsoft.Foundation.AuditCodes."Reason Code";
         }
+        field(16; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the Document No. of this line.';
+            TableRelation = "No. Series";
+            Editable = false;
+        }
     }
 
     keys
@@ -100,4 +114,29 @@ table 50134 "Book Journal Line"
         key(Document; "Document No.", "Posting Date") { }
         key(Book; "Book No.") { }
     }
+
+    var
+        _logic: Interface IBookJournalLine;
+        _logicInitialized: Boolean;
+
+    trigger OnInsert()
+    begin
+        Logic().OnInsert(Rec);
+    end;
+
+    procedure AssistEditDocumentNo(var xBookJournalLine: Record "Book Journal Line"): Boolean
+    begin
+        exit(Logic().AssistEditDocumentNo(Rec, xBookJournalLine));
+    end;
+
+    local procedure Logic(): Interface IBookJournalLine
+    var
+        Factory: Codeunit Factory;
+    begin
+        if not _logicInitialized then begin
+            _logic := Factory.BookJournalLine();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
+    end;
 }

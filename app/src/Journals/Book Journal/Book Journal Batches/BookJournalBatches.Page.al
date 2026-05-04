@@ -17,6 +17,7 @@ page 50144 "Book Journal Batches"
                 field("Journal Template Name"; Rec."Journal Template Name") { ApplicationArea = All; }
                 field(Name; Rec.Name) { ApplicationArea = All; }
                 field(Description; Rec.Description) { ApplicationArea = All; }
+                field("No. Series"; Rec."No. Series") { ApplicationArea = All; }
                 field("Reason Code"; Rec."Reason Code") { ApplicationArea = All; }
             }
         }

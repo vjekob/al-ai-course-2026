@@ -29,6 +29,8 @@ codeunit 50118 Factory
         BookJournalBatchImplementationDefined: Boolean;
         BookJournalImplementation: Interface IBookJournal;
         BookJournalImplementationDefined: Boolean;
+        BookJournalLineImplementation: Interface IBookJournalLine;
+        BookJournalLineImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -208,5 +210,20 @@ codeunit 50118 Factory
     begin
         BookJournalImplementation := Implementation;
         BookJournalImplementationDefined := true;
+    end;
+
+    internal procedure BookJournalLine(): Interface IBookJournalLine
+    var
+        DefaultImplementation: Codeunit "Book Journal Line Logic";
+    begin
+        if not BookJournalLineImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalLineImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournalLine)
+    begin
+        BookJournalLineImplementation := Implementation;
+        BookJournalLineImplementationDefined := true;
     end;
 }
