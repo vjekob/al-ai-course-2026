@@ -1,22 +1,22 @@
 <#
 .SYNOPSIS
-    Locates altool.exe (shipped with the AL Language extension), optionally adds it
-    to the user PATH, and optionally registers it as an MCP server for Claude Code
-    or Cursor.
+    Locates altool.exe (shipped with the AL Language extension) and optionally
+    registers it as an MCP server for Claude Code or Cursor using its absolute path.
 
 .DESCRIPTION
     The script searches the typical extension roots used by VS Code, VS Code Insiders,
     VS Code Server, and Cursor for the AL Language extension folder
     (ms-dynamics-smb.al-*). It picks the highest installed version, then walks the
-    user through three idempotent steps:
+    user through two idempotent steps:
 
       1. Show the discovered altool.exe path.
-      2. Ask before appending its directory to the user PATH (skipped if already present).
-      3. Ask before registering an MCP server entry; merges into an existing
-         mcpServers block instead of overwriting it.
+      2. Ask before registering an MCP server entry whose `command` is the
+         absolute path to that altool.exe; merges into an existing mcpServers
+         block instead of overwriting it.
 
-    Re-running the script is safe: each step detects existing state and leaves it
-    untouched.
+    Re-running the script is safe: each step detects existing state (by comparing
+    both the absolute command path and the args, not just the entry key) and
+    leaves matching entries untouched.
 #>
 
 [CmdletBinding()]
@@ -78,30 +78,6 @@ function Find-ALTool {
     return $null
 }
 
-function Add-DirectoryToUserPath {
-    param([Parameter(Mandatory)] [string] $Directory)
-
-    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-    $parts = if ($userPath) { $userPath -split ';' | Where-Object { $_ } } else { @() }
-
-    $normalized = $Directory.TrimEnd('\')
-    $alreadyPresent = $parts | Where-Object { $_.TrimEnd('\') -ieq $normalized }
-    if ($alreadyPresent) {
-        Write-Host "  '$Directory' is already in the user PATH. No change." -ForegroundColor DarkGray
-        return
-    }
-
-    if (-not (Read-YesNo "Add '$Directory' to your user PATH?")) {
-        Write-Host "  Skipped PATH update." -ForegroundColor DarkGray
-        return
-    }
-
-    $newPath = if ($userPath) { "$userPath;$Directory" } else { $Directory }
-    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
-    $env:Path = "$env:Path;$Directory"
-    Write-Host "  Added to user PATH (open a new shell to pick it up everywhere)." -ForegroundColor Green
-}
-
 function Get-McpConfigPath {
     param([Parameter(Mandatory)] [ValidateSet('Claude', 'Cursor')] [string] $Agent)
 
@@ -111,8 +87,35 @@ function Get-McpConfigPath {
     }
 }
 
+function Find-AlProjects {
+    $cwd = (Get-Location).Path
+    if (Test-Path -LiteralPath (Join-Path $cwd 'app.json')) {
+        return ,@($cwd)
+    }
+    $subdirs = Get-ChildItem -LiteralPath $cwd -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'app.json') } |
+        Select-Object -ExpandProperty FullName |
+        Sort-Object
+    return ,@($subdirs)
+}
+
+function Test-McpArgsEqual {
+    param([object[]] $A, [object[]] $B)
+    $left  = if ($null -eq $A) { @() } else { @($A) }
+    $right = if ($null -eq $B) { @() } else { @($B) }
+    if ($left.Count -ne $right.Count) { return $false }
+    for ($i = 0; $i -lt $left.Count; $i++) {
+        if ([string]$left[$i] -ne [string]$right[$i]) { return $false }
+    }
+    return $true
+}
+
 function Merge-AlMcpServer {
-    param([Parameter(Mandatory)] [string] $ConfigPath)
+    param(
+        [Parameter(Mandatory)] [string] $ConfigPath,
+        [Parameter(Mandatory)] [string] $AltoolPath,
+        [Parameter(Mandatory)] [string[]] $ProjectPaths
+    )
 
     $parent = Split-Path -Parent $ConfigPath
     if ($parent -and -not (Test-Path -LiteralPath $parent)) {
@@ -142,14 +145,25 @@ function Merge-AlMcpServer {
         $config | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue ([pscustomobject]@{}) -Force
     }
 
+    $desiredCommand = $AltoolPath
+    $desiredArgs = @('launchmcpserver', '--transport', 'stdio') + $ProjectPaths
+
     if ($config.mcpServers.PSObject.Properties.Name -contains 'al') {
-        Write-Host "  An 'al' MCP server entry already exists in '$ConfigPath'. Leaving it untouched." -ForegroundColor DarkGray
-        return
+        $existing = $config.mcpServers.al
+        $existingCommand = if ($existing -and ($existing.PSObject.Properties.Name -contains 'command')) { $existing.command } else { $null }
+        $existingArgs = if ($existing -and ($existing.PSObject.Properties.Name -contains 'args')) { @($existing.args) } else { @() }
+
+        $commandsMatch = $null -ne $existingCommand -and ([string]$existingCommand -ieq $desiredCommand)
+        if ($commandsMatch -and (Test-McpArgsEqual $existingArgs $desiredArgs)) {
+            Write-Host "  'al' MCP server entry in '$ConfigPath' is already up to date. No change." -ForegroundColor DarkGray
+            return
+        }
+        Write-Host "  Existing 'al' MCP server entry in '$ConfigPath' has different command/args. Updating." -ForegroundColor Yellow
     }
 
     $alEntry = [pscustomobject]@{
-        command = 'altool'
-        args    = @('launchmcpserver', '--transport', 'stdio')
+        command = $desiredCommand
+        args    = $desiredArgs
     }
     $config.mcpServers | Add-Member -NotePropertyName 'al' -NotePropertyValue $alEntry -Force
 
@@ -169,16 +183,20 @@ if (-not $altoolPath) {
 }
 
 Write-Host "Found: $altoolPath" -ForegroundColor Green
-$altoolDir = Split-Path -Parent $altoolPath
 
-# ---- 2. PATH ---------------------------------------------------------------
-Add-DirectoryToUserPath -Directory $altoolDir
-
-# ---- 3. MCP server ---------------------------------------------------------
+# ---- 2. MCP server ---------------------------------------------------------
 if (-not (Read-YesNo "Configure an MCP server entry for AL?")) {
     Write-Host "Done." -ForegroundColor DarkGray
     exit 0
 }
+
+$projectPaths = Find-AlProjects
+if (-not $projectPaths -or $projectPaths.Count -eq 0) {
+    Write-Host "No AL projects (folders containing app.json) found under '$((Get-Location).Path)'." -ForegroundColor Red
+    Write-Host "Run this script from a folder that contains app.json or that has subfolders with app.json." -ForegroundColor Red
+    exit 1
+}
+Write-Host ("Detected AL project(s): {0}" -f ($projectPaths -join ', ')) -ForegroundColor Green
 
 Write-Host ""
 Write-Host "Which agent should be configured?"
@@ -195,6 +213,6 @@ while (-not $agent) {
 }
 
 $configPath = Get-McpConfigPath -Agent $agent
-Merge-AlMcpServer -ConfigPath $configPath
+Merge-AlMcpServer -ConfigPath $configPath -AltoolPath $altoolPath -ProjectPaths $projectPaths
 
 Write-Host "Done." -ForegroundColor Green

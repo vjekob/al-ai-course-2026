@@ -18,7 +18,8 @@
 			"**/.hg": true,
 			"**/.DS_Store": true,
 			"**/Thumbs.db": true,
-			"app/": true
+			"app/": true,
+			"test/": true
 		}
 	}
 }

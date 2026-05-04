@@ -39,7 +39,8 @@
       "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -Directory -ErrorAction SilentlyContinue | Select-Object FullName\")",
       "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName\")",
       "mcp__al-mcp-bridge__al_bridge_run_failed_tests",
-      "PowerShell(Get-Content *)"
+      "PowerShell(Get-Content *)",
+      "PowerShell($env:PATH -split ';' | Where-Object { $_ -match 'al|bc|dynamics|extension' })"
     ]
   },
   "enabledMcpjsonServers": [
