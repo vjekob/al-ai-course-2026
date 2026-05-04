@@ -38,7 +38,12 @@
       "Bash(powershell -Command \"Get-ChildItem -Path 'app/src/Documents/Loan/Header/Loan Card', 'app/src/Documents/Loan/Header/Loan Header', 'app/src/Documents/Loan/Header/Loan List', 'app/src/Journals/Book Journal/Book Journal', 'app/src/Journals/Book Journal/Book Journal Batch', 'app/src/Journals/Book Journal/Book Journal Template' -File | Select-Object FullName\")",
       "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -Directory -ErrorAction SilentlyContinue | Select-Object FullName\")",
       "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName\")",
-      "mcp__al-mcp-bridge__al_bridge_run_failed_tests"
+      "mcp__al-mcp-bridge__al_bridge_run_failed_tests",
+      "PowerShell(Get-Content *)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "al-mcp-bridge",
+    "al"
+  ]
 }

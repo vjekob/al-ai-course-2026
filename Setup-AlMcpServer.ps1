@@ -129,7 +129,7 @@ function Merge-AlMcpServer {
                 $raw | ConvertFrom-Json
             }
             catch {
-                throw "Cannot parse '$ConfigPath' as JSON: $($_.Exception.Message). Refusing to overwrite — please fix or remove the file and re-run."
+                throw "Cannot parse '$ConfigPath' as JSON: $($_.Exception.Message). Refusing to overwrite -- please fix or remove the file and re-run."
             }
         }
     }
