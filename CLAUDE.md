@@ -6,6 +6,7 @@ This is an AL project (Business Central)
 2. Clean code is a must. Separation of concerns, single-responsibility, no duplication.
 3. Code must be testable. If you cannot imagine a test for a piece of code you intend to produce, then you re-think the code so you can imagine a test.
 4. Do not publish the app to the sandbox or any other environment unless the user explicitly asks for it. Publishing is handled by the agentic scaffolding and tools when they need it; do not invoke `publish` (or equivalent) on your own initiative, and do not propose publishing as a step.
+5. Always execute in parallel anything that can meaningfully be executed in parallel. If a batch of tool calls (file reads, greps, sub-agents, independent edits) has no data dependency between its items, issue them in a single message rather than one after another. Sequence only when a later call genuinely needs the result of an earlier one.
 
 # Do not duplicate rules
 
