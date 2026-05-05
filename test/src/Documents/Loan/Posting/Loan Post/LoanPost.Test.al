@@ -21,6 +21,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -28,7 +29,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanHeader(LoanHeader, '', 'M001', DMY2Date(1, 5, 2026), DMY2Date(2, 5, 2026), DMY2Date(20, 5, 2026), DMY2Date(16, 5, 2026), 'EXT001', 'R001', 'Desc');
 
         // Act
-        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.ExpectedError('must have a value');
@@ -46,6 +47,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -53,7 +55,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanHeader(LoanHeader, 'L001', 'M001', DMY2Date(1, 5, 2026), DMY2Date(2, 5, 2026), DMY2Date(20, 5, 2026), DMY2Date(16, 5, 2026), 'EXT001', 'R001', 'Desc');
 
         // Act
-        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.ExpectedError('Nothing to post');
@@ -71,6 +73,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -78,7 +81,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanHeader(LoanHeader, 'L010', '', DMY2Date(1, 5, 2026), DMY2Date(2, 5, 2026), DMY2Date(20, 5, 2026), DMY2Date(16, 5, 2026), 'EXT010', 'R010', 'Desc');
 
         // Act
-        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.ExpectedError('must have a value');
@@ -96,6 +99,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -103,7 +107,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanHeader(LoanHeader, 'L011', 'M001', DMY2Date(1, 5, 2026), 0D, DMY2Date(20, 5, 2026), DMY2Date(16, 5, 2026), 'EXT011', 'R011', 'Desc');
 
         // Act
-        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.ExpectedError('must have a value');
@@ -121,6 +125,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -128,7 +133,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanHeader(LoanHeader, 'L012', 'M001', DMY2Date(1, 5, 2026), DMY2Date(2, 5, 2026), 0D, DMY2Date(16, 5, 2026), 'EXT012', 'R012', 'Desc');
 
         // Act
-        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        asserterror SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.ExpectedError('must have a value');
@@ -146,6 +151,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -155,7 +161,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanLine(LoanLine, 'L001', 10000, Enum::"Loan Line Type"::Loan, 'B001', 'Book One', 1, DMY2Date(16, 5, 2026), 0);
 
         // Act
-        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.AreEqual(1, PostLineMock.CountInvoked_Post(), 'Post line collaborator must be called once per posted loan line.');
@@ -164,6 +170,38 @@ codeunit 99230 "Loan Post Test"
         Assert.IsTrue(PostedLoanHeader.Get('L001'), 'Posted Loan Header should be created.');
         Assert.IsTrue(PostedLoanLine.Get('L001', 10000), 'Posted Loan Line should be created.');
         Assert.AreEqual(101, PostedLoanLine."Book Ledger Entry No.", 'Posted Loan Line should keep the entry number returned by collaborator.');
+    end;
+
+    [Test]
+    procedure Post_LoanLine_CreatesRegisterForPostedEntryRange()
+    var
+        LoanHeader: Record "Loan Header" temporary;
+        LoanLine: Record "Loan Line" temporary;
+        PostedLoanHeader: Record "Posted Loan Header" temporary;
+        PostedLoanLine: Record "Posted Loan Line" temporary;
+        BookJournalLine: Record "Book Journal Line" temporary;
+        BookJournalBatch: Record "Book Journal Batch" temporary;
+        BookJournalTemplate: Record "Book Journal Template" temporary;
+        BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
+        SUT: Codeunit "Loan Post";
+        PostLineMock: Codeunit "Book Journal Post Line Mock";
+    begin
+        // Arrange
+        BookRegister.DeleteAll();
+        PostLineMock.Expect_Post(701);
+        InsertLoanHeader(LoanHeader, 'L007', 'M001', DMY2Date(7, 5, 2026), DMY2Date(7, 5, 2026), DMY2Date(25, 5, 2026), DMY2Date(21, 5, 2026), 'EXT007', 'R007', 'Register');
+        InsertLoanLine(LoanLine, 'L007', 10000, Enum::"Loan Line Type"::Loan, 'B001', 'Book One', 1, DMY2Date(21, 5, 2026), 0);
+
+        // Act
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
+
+        // Assert
+        BookRegister.Reset();
+        Assert.RecordCount(BookRegister, 1);
+        BookRegister.FindFirst();
+        Assert.AreEqual(701, BookRegister."From Entry No.", 'Register must start at the first posted entry no.');
+        Assert.AreEqual(701, BookRegister."To Entry No.", 'Single-line loan posting must have matching From/To entry no.');
     end;
 
     [Test]
@@ -177,6 +215,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -187,7 +226,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanLine(LoanLine, 'L003', 20000, Enum::"Loan Line Type"::Loan, 'B002', 'Book Two', 1, DMY2Date(19, 5, 2026), 0);
 
         // Act
-        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.AreEqual(2, PostLineMock.CountInvoked_Post(), 'Post line collaborator must be called once per loan line.');
@@ -208,6 +247,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -217,7 +257,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanLine(LoanLine, 'L002', 10000, Enum::"Loan Line Type"::Return, 'B001', 'Book One', 1, 0D, 10);
 
         // Act
-        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.AreEqual(1, PostLineMock.CountInvoked_Post(), 'Return line should call post-line collaborator once.');
@@ -237,6 +277,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -246,7 +287,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanLine(LoanLine, 'L004', 10000, Enum::"Loan Line Type"::Loan, 'B001', 'Book One', 1, DMY2Date(19, 5, 2026), 0);
 
         // Act
-        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.IsTrue(PostedLoanHeader.Get('L004'), 'Posted Loan Header should be created.');
@@ -267,6 +308,7 @@ codeunit 99230 "Loan Post Test"
         BookJournalBatch: Record "Book Journal Batch" temporary;
         BookJournalTemplate: Record "Book Journal Template" temporary;
         BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
         SUT: Codeunit "Loan Post";
         PostLineMock: Codeunit "Book Journal Post Line Mock";
     begin
@@ -277,7 +319,7 @@ codeunit 99230 "Loan Post Test"
         InsertLoanLine(LoanLine, 'L999', 10000, Enum::"Loan Line Type"::Loan, 'B002', 'Book Two', 1, DMY2Date(20, 5, 2026), 0);
 
         // Act
-        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineMock);
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineMock);
 
         // Assert
         Assert.AreEqual(1, PostLineMock.CountInvoked_Post(), 'Only lines for the posted document should trigger collaborator posting.');
@@ -316,3 +358,4 @@ codeunit 99230 "Loan Post Test"
     end;
 
 }
+

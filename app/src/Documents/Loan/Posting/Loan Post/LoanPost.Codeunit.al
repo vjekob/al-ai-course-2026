@@ -14,11 +14,16 @@ codeunit 50161 "Loan Post" implements ILoanPost
         BookJournalBatch: Record "Book Journal Batch";
         BookJournalTemplate: Record "Book Journal Template";
         BookLedgerEntry: Record "Book Ledger Entry";
+        BookRegister: Record "Book Register";
     begin
-        Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookJournalPostLine());
+        Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, BookJournalPostLine());
     end;
 
-    internal procedure Post(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var PostedLoanHeader: Record "Posted Loan Header"; var PostedLoanLine: Record "Posted Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; PostLineService: Interface IBookJournalPostLine)
+    internal procedure Post(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var PostedLoanHeader: Record "Posted Loan Header"; var PostedLoanLine: Record "Posted Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; var BookRegister: Record "Book Register"; PostLineService: Interface IBookJournalPostLine)
+    var
+        FirstEntryNo: Integer;
+        LastEntryNo: Integer;
+        PostedEntryNo: Integer;
     begin
         ValidateLoanHeader(LoanHeader);
 
@@ -29,8 +34,11 @@ codeunit 50161 "Loan Post" implements ILoanPost
         InsertPostedLoanHeader(LoanHeader, PostedLoanHeader);
 
         repeat
-            InsertPostedLoanLine(LoanHeader, LoanLine, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineService);
+            PostedEntryNo := InsertPostedLoanLine(LoanHeader, LoanLine, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, PostLineService);
+            UpdateEntryRange(PostedEntryNo, FirstEntryNo, LastEntryNo);
         until LoanLine.Next() = 0;
+
+        InsertRegister(BookRegister, BookJournalBatch, BookJournalTemplate, FirstEntryNo, LastEntryNo);
 
         DeleteSourceDocument(LoanHeader, LoanLine);
     end;
@@ -68,7 +76,7 @@ codeunit 50161 "Loan Post" implements ILoanPost
         PostedLoanHeader.Insert();
     end;
 
-    local procedure InsertPostedLoanLine(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var PostedLoanLine: Record "Posted Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; PostLineService: Interface IBookJournalPostLine)
+    local procedure InsertPostedLoanLine(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var PostedLoanLine: Record "Posted Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; PostLineService: Interface IBookJournalPostLine): Integer
     var
         PostedEntryNo: Integer;
     begin
@@ -85,6 +93,35 @@ codeunit 50161 "Loan Post" implements ILoanPost
         PostedLoanLine."Applies-to Entry" := LoanLine."Applies-to Entry";
         PostedLoanLine."Book Ledger Entry No." := PostedEntryNo;
         PostedLoanLine.Insert();
+
+        exit(PostedEntryNo);
+    end;
+
+    local procedure UpdateEntryRange(EntryNo: Integer; var FirstEntryNo: Integer; var LastEntryNo: Integer)
+    begin
+        if FirstEntryNo = 0 then
+            FirstEntryNo := EntryNo;
+        LastEntryNo := EntryNo;
+    end;
+
+    local procedure InsertRegister(var BookRegister: Record "Book Register"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; FromEntryNo: Integer; ToEntryNo: Integer)
+    begin
+        BookRegister.Init();
+        BookRegister."From Entry No." := FromEntryNo;
+        BookRegister."To Entry No." := ToEntryNo;
+        BookRegister."Creation Date" := CurrentDateTime();
+        BookRegister."Source Code" := BookJournalTemplate."Source Code";
+        BookRegister."Reason Code" := ResolveRegisterReasonCode(BookJournalBatch, BookJournalTemplate);
+        BookRegister."Journal Batch Name" := BookJournalBatch.Name;
+        BookRegister."User ID" := CopyStr(UserId(), 1, MaxStrLen(BookRegister."User ID"));
+        BookRegister.Insert();
+    end;
+
+    local procedure ResolveRegisterReasonCode(var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"): Code[10]
+    begin
+        if BookJournalBatch."Reason Code" <> '' then
+            exit(BookJournalBatch."Reason Code");
+        exit(BookJournalTemplate."Reason Code");
     end;
 
     local procedure PostLoanLine(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; PostLineService: Interface IBookJournalPostLine): Integer
