@@ -1,0 +1,39 @@
+{
+  "id": "971d7721-9564-488f-bf1e-2b6ab6dbdd09",
+  "name": "Demo Library Management",
+  "publisher": "Vjeko.com",
+  "version": "1.0.0.0",
+  "brief": "Demo application for AL+AI workshop",
+  "description": "This is a demo application for participants of AL+AI development workshop",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "internalsVisibleTo": [
+    {
+      "id": "f72b3975-179e-43fc-b646-fd9be86aaefe",
+      "name": "Demo Library Management - Tests",
+      "publisher": "Vjeko.com"
+    }
+  ],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "28.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50999
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "17.0",
+  "features": [
+    "NoImplicitWith"
+  ]
+}

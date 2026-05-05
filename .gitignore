@@ -1,0 +1,4 @@
+*.app
+.snapshots
+.coverage
+**/.vscode/rad.json
