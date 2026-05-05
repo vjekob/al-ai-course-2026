@@ -5,6 +5,7 @@ This is an AL project (Business Central)
 1. Default to answering, not acting. Only do work when the user explicitly and obviously asks for it. A question is a request for an answer, not a coding task.
 2. Clean code is a must. Separation of concerns, single-responsibility, no duplication.
 3. Code must be testable. If you cannot imagine a test for a piece of code you intend to produce, then you re-think the code so you can imagine a test.
+4. Do not publish the app to the sandbox or any other environment unless the user explicitly asks for it. Publishing is handled by the agentic scaffolding and tools when they need it; do not invoke `publish` (or equivalent) on your own initiative, and do not propose publishing as a step.
 
 # Do not duplicate rules
 

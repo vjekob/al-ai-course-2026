@@ -21,9 +21,15 @@ Do not apply to:
 
 If the change has *both* a layout and a logic component, apply this workflow to the logic part only.
 
+## How to run tests
+
+When this workflow says "run the tests", invoke the project's `runTests` tool (the AL MCP server exposes it as `mcp__al__al_run_tests`). That tool is the only supported way to run tests in this project — do not invent a CLI invocation, do not call the AL build/publish tools and infer test results from them, do not ask the user to run tests manually.
+
+If `runTests` is not available in this conversation, and no other skill in scope explains a different way to run tests, **do not attempt to run tests**. Stop and tell the user the test step cannot proceed; do not improvise.
+
 ## Always run the full test suite
 
-Every time this workflow says "run the tests" — Stage 2's red, Stage 3's green, every iteration in Stage 4, every mutant in Stage 5 — run **all** tests, not a targeted subset. Even when the tooling can execute a single test codeunit or a single method, do not use that capability here.
+Every time this workflow says "run the tests" — Stage 2's red, Stage 3's green, every iteration in Stage 4, every mutant in Stage 5 — run **all** tests, not a targeted subset. Even when `runTests` can execute a single test codeunit or a single method, do not use that capability here.
 
 A targeted run only proves the tests you picked still behave as expected. A full run also proves the change did not break anything elsewhere — which is half the point of having a suite. TDD's safety net is the *whole* net; running a corner of it defeats the workflow.
 
@@ -88,6 +94,8 @@ For every test, comment out the `Act` line — the single call to the procedure 
 If a test still passes with `Act` removed, the test is broken: the assertion is satisfied by Arrange alone, or it is checking something the procedure cannot influence. This is `writing-unit-tests` rule 1 enforced operationally. Fix the test until it fails with `Act` gone, then restore `Act`.
 
 This mutation is **mandatory for every test**. It is one mutation that catches the widest class of test-design errors with the least effort, and it must always kill its mutant. Do this **before** any functional-code mutation in 5b — there is no point mutating production code while broken tests are in the suite.
+
+**`asserterror` tests need a clean error state.** AL keeps the last error in a global state that survives across tests in a run, and `asserterror` will consume *any* error in that state — not just one produced by `Act`. With `Act` removed, the assertion can still pass on a leftover error from an earlier test, and the 5a mutant survives for the wrong reason. The risk is highest when the error assertion is absent (bare `asserterror` with no message check) or asserts the same message as another test in the run. Every `asserterror`-style test must therefore call `ClearLastError()` in its `Arrange`; without that, a green 5a result on such a test cannot be trusted, and any 5b kill that depends on it is also suspect. If 5a fails this way, fix the `Arrange` first, then re-run 5a before continuing to 5b.
 
 #### 5b — Mutate the functional code from the requirement
 
