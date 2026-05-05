@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "WebSearch",
+      "WebFetch(domain:microsoft.github.io)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(git *)",
+      "Bash(npx tsc *)",
+      "Bash(npm test *)",
+      "mcp__al-mcp-bridge__al_bridge_build",
+      "mcp__al-mcp-bridge__al_bridge_run_tests",
+      "mcp__al-mcp-bridge__al_build",
+      "mcp__al-mcp-bridge__al_bridge_initialize",
+      "Bash(Get-ChildItem -Recurse -Name \"*.al\")",
+      "Bash(Select-Object FullName)",
+      "mcp__al-mcp-bridge__al_symbolsearch",
+      "mcp__al-mcp-bridge__al_getdiagnostics",
+      "PowerShell(Copy-Item *)",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'app/src' -Recurse -Directory | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'app/src/Documents/Loan/Header/Loan Card', 'app/src/Documents/Loan/Header/Loan Header', 'app/src/Documents/Loan/Header/Loan List', 'app/src/Journals/Book Journal/Book Journal', 'app/src/Journals/Book Journal/Book Journal Batch', 'app/src/Journals/Book Journal/Book Journal Template' -File | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -Directory -ErrorAction SilentlyContinue | Select-Object FullName\")",
+      "Bash(powershell -Command \"Get-ChildItem -Path 'test' -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName\")",
+      "mcp__al-mcp-bridge__al_bridge_run_failed_tests",
+      "PowerShell(Get-Content *)",
+      "PowerShell($env:PATH -split ';' | Where-Object { $_ -match 'al|bc|dynamics|extension' })"
+    ]
+  }
+}
