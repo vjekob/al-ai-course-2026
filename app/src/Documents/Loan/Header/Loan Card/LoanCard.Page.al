@@ -16,7 +16,18 @@ page 50138 "Loan Card"
             {
                 Caption = 'General';
 
-                field("No."; Rec."No.") { ApplicationArea = All; }
+                field("No."; Rec."No.")
+                {
+                    ApplicationArea = All;
+                    AssistEdit = true;
+
+                    trigger OnAssistEdit()
+                    begin
+                        if Rec.AssistEdit(xRec) then
+                            CurrPage.Update();
+                    end;
+                }
+                field("No. Series"; Rec."No. Series") { ApplicationArea = All; }
                 field("Member No."; Rec."Member No.") { ApplicationArea = All; }
                 field("Member Name"; Rec."Member Name") { ApplicationArea = All; }
                 field("Loan Date"; Rec."Loan Date") { ApplicationArea = All; }

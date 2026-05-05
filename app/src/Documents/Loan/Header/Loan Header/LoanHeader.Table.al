@@ -1,5 +1,7 @@
 namespace Vjeko.Demos.Library;
 
+using Microsoft.Foundation.NoSeries;
+
 table 50128 "Loan Header"
 {
     Caption = 'Loan';
@@ -13,6 +15,11 @@ table 50128 "Loan Header"
         {
             Caption = 'No.';
             ToolTip = 'Specifies the unique identifier of the loan document.';
+
+            trigger OnValidate()
+            begin
+                Logic().OnValidateNo(Rec, xRec);
+            end;
         }
         field(2; "Member No."; Code[20])
         {
@@ -61,6 +68,13 @@ table 50128 "Loan Header"
             Caption = 'Posting Description';
             ToolTip = 'Specifies the description that will be carried to the posted entries.';
         }
+        field(12; "No. Series"; Code[20])
+        {
+            Caption = 'No. Series';
+            ToolTip = 'Specifies the number series used to assign the No. of this record.';
+            TableRelation = "No. Series";
+            Editable = false;
+        }
     }
 
     keys
@@ -71,4 +85,29 @@ table 50128 "Loan Header"
         }
         key(Member; "Member No.") { }
     }
+
+    var
+        _logic: Interface ILoanHeader;
+        _logicInitialized: Boolean;
+
+    trigger OnInsert()
+    begin
+        Logic().OnInsert(Rec);
+    end;
+
+    procedure AssistEdit(var xLoanHeader: Record "Loan Header"): Boolean
+    begin
+        exit(Logic().AssistEdit(Rec, xLoanHeader));
+    end;
+
+    local procedure Logic(): Interface ILoanHeader
+    var
+        Factory: Codeunit Factory;
+    begin
+        if not _logicInitialized then begin
+            _logic := Factory.LoanHeader();
+            _logicInitialized := true;
+        end;
+        exit(_logic);
+    end;
 }

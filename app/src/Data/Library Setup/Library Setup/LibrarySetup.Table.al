@@ -49,6 +49,12 @@ table 50106 "Library Setup"
             ToolTip = 'Specifies the number series used to assign numbers to Publisher records.';
             TableRelation = "No. Series";
         }
+        field(8; "Loan Nos."; Code[20])
+        {
+            Caption = 'Loan Nos.';
+            ToolTip = 'Specifies the number series used to assign numbers to loan records.';
+            TableRelation = "No. Series";
+        }
     }
 
     keys
