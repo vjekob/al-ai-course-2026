@@ -15,9 +15,9 @@ A table trigger or procedure body is one line: `Logic.SomeMethod(Rec, ...);`. A 
 
 This is non-negotiable: if you find yourself wanting to write logic in a table or page, that's the signal to add a method to the interface and put the body in the Logic codeunit instead.
 
-## 2. The source → interface → implementation pattern
+## 2. The source → interface → implementation pattern (for code-behind)
 
-Every functional unit follows this shape:
+When a source object (table, page, report, etc.) needs functional behavior, that behavior is housed in a **triplet**:
 
 - **Source object** (table, page, etc.) — exposes public procedures and triggers, each forwarding to `Logic.X(...)`.
 - **Interface** (`IFoo.Interface.al`) — declares every operation the source needs. `Access = Internal;`.
@@ -69,7 +69,52 @@ end;
 
 When a Logic codeunit needs to call another Logic codeunit, it does so through the same factory pattern — never `Codeunit.Run()` or a direct codeunit variable on a sibling Logic codeunit.
 
-## 3. One source object = one Logic codeunit = one interface = one folder, grouped by feature
+If the codeunit you need is **not** code-behind for any source object — a domain service, a calculation, an integration helper, anything you would otherwise create as a plain codeunit — the same Factory machinery applies but the source object drops out. See rule 3 for the doublet shape.
+
+## 3. Standalone codeunits use a doublet — interface + codeunit
+
+A codeunit that is **not** code-behind for a source object — a domain service, a calculation, an integration helper, anything you would normally just create as a plain codeunit — is still split into two files: an **interface** plus a **codeunit that implements it**. This pair is the *doublet*.
+
+There is no new machinery here. A doublet is just a regular codeunit with a mandatory public face (its interface). No source object, no `Logic` suffix, no extra ceremony — only the discipline that callers reach the codeunit through its interface, and that the interface comes from the Factory.
+
+### Same Factory discipline as triplets
+
+Everything from rule 2 about the Factory applies unchanged: the Factory holds the interface slot, getter, defined-flag, and `Implement(...)` overload; the concrete codeunit name appears **only** inside the Factory; tests inject doubles via `Factory.Implement(...)`.
+
+### Variables hold the interface, never the codeunit
+
+Outside the Factory itself, no code declares `var Foo: Codeunit Foo`. Variables, parameters, and return types use `Interface IFoo`. The only concrete-codeunit type that appears outside the Factory is `Codeunit Factory`, which callers need in order to reach the factory methods at all.
+
+### Resolve at the entry point, inject into the logic
+
+Don't sprinkle `Factory.Foo()` calls throughout a procedure that does real work. Resolve the dependency once in a thin, trivial entry-point overload, and dependency-inject it into the overload that contains the actual logic:
+
+```al
+procedure DoTheThing(Input: Integer): Integer
+var
+    Factory: Codeunit Factory;
+begin
+    exit(DoTheThing(Input, Factory.Foo()));
+end;
+
+internal procedure DoTheThing(Input: Integer; Foo: Interface IFoo): Integer
+begin
+    // real logic — exercised by tests with an injected Foo
+end;
+```
+
+The no-arg overload is a trivial wiring shim that is not unit-tested. The `Interface IFoo`-taking overload is the testable seam — tests call it directly, passing a mock. The same shape applies when a doublet codeunit itself needs to call another doublet (or triplet) codeunit: its public method takes no interface parameter and resolves the dependency from the Factory; its internal worker overload takes the interface as a `var` parameter so tests can inject a mock for that collaborator.
+
+This mirrors rule 6 (records as by-ref parameters): hoist the dependency to a parameter so tests can supply their own.
+
+### Naming and files
+
+- Interface file: `<Name>.Interface.al`, declaring `interface <Prefix> I<Name>`.
+- Codeunit file: `<Name>.Codeunit.al`, declaring `codeunit <id> <Prefix> <Name> implements <Prefix> I<Name>`. **No `.Logic.` infix** — that infix is reserved for triplets, where it signals code-behind for a source object.
+
+The two files live together in their own folder, grouped with related triplets and doublets under feature-named parents per the hierarchy rules in rule 4.
+
+## 4. One source object = one Logic codeunit = one interface = one folder, grouped by feature
 
 ### Each source object owns its own triplet
 
@@ -87,15 +132,15 @@ Setup/
 ```
 The page and the table each need their own triplet.
 
-### Each triplet lives in its own subfolder, named after the source
+### Each triplet (and doublet) lives in its own subfolder, named after it
 
-The subfolder is named **after the source object**, never after the object type. It contains exactly the three triplet files, plus any sub-objects that legitimately belong only to that triplet (an enum it defines, an RDLC layout for the report, etc.). It never contains unrelated source objects.
+The subfolder is named **after the source object** (for triplets) or **after the codeunit** (for doublets), never after the object type. A triplet folder contains exactly its three files; a doublet folder contains exactly its two files. Either may also contain sub-objects that legitimately belong only to that unit (an enum it defines, an RDLC layout for the report, etc.). It never contains unrelated source objects or codeunits.
 
 Folder names like `Tables/`, `Pages/`, `Codeunits/` that bucket many unrelated objects together are **always wrong**, at any depth.
 
-### Group triplets by feature; nest as deep as the domain requires
+### Group triplets and doublets by feature; nest as deep as the domain requires
 
-Triplets that belong to the same source table, entity, or feature live under a **parent folder named after that source/entity**. Flat structure is wrong. Being a slave to a fixed two- or three-level layout is wrong. The hierarchy is as deep as the domain logically organizes itself. **Be flexible. Be logical. Go deep when it helps.**
+Triplets and doublets that belong to the same source table, entity, or feature live under a **parent folder named after that source/entity**. Flat structure is wrong. Being a slave to a fixed two- or three-level layout is wrong. The hierarchy is as deep as the domain logically organizes itself. **Be flexible. Be logical. Go deep when it helps.**
 
 **Wrong** — flat, every triplet is a sibling at the top level:
 ```
@@ -134,9 +179,9 @@ src/
             Sales Order Subform/              ← subform page triplet
 ```
 
-Nest further whenever a sub-feature (Setup, Posting, Approval, Statistics, Reporting, Integration, …) has its own triplets and benefits from being grouped. There is no fixed maximum depth; the rule is "logical, and as deep as the feature needs."
+Nest further whenever a sub-feature (Setup, Posting, Approval, Statistics, Reporting, Integration, …) has its own triplets or doublets and benefits from being grouped. There is no fixed maximum depth; the rule is "logical, and as deep as the feature needs."
 
-The rule of thumb: if you can name a parent concept that two or more triplet folders both belong to, that parent **must** exist as a folder. Sibling triplets that share a parent concept but lack a parent folder are a smell to fix on sight.
+The rule of thumb: if you can name a parent concept that two or more triplet/doublet folders both belong to, that parent **must** exist as a folder. Sibling folders that share a parent concept but lack a parent folder are a smell to fix on sight.
 
 ### Cross-triplet communication
 
@@ -144,9 +189,9 @@ The data-side Logic codeunit (e.g. the table's) handles data concerns (field val
 
 ### When you encounter a violation
 
-Flag it and **do not "blend in."** Either restructure into proper triplet subfolders grouped by feature before adding new code, or surface the violation clearly so the user can decide.
+Flag it and **do not "blend in."** Either restructure into proper triplet/doublet subfolders grouped by feature before adding new code, or surface the violation clearly so the user can decide.
 
-## 4. Patterns to avoid
+## 5. Patterns to avoid
 
 These two patterns appear in some existing code but **must not be used in new code, and must not be referenced in suggestions**:
 
@@ -154,7 +199,7 @@ These two patterns appear in some existing code but **must not be used in new co
 
 If asked to follow either pattern, push back and propose the simpler approach from these rules.
 
-## 5. Records are dependencies — inject them by-ref
+## 6. Records are dependencies — inject them by-ref
 
 Instead of declaring a `Record` as a `local var` inside a procedure, accept it as a `var` parameter. This lets tests pass a temporary record (`Rec.Init(); ... Rec.Insert();` against a temp-table variable) without touching the database.
 
@@ -200,7 +245,7 @@ The no-arg overload is the convenience entry point; the `var Customer` overload 
 
 This applies to every Record the procedure interacts with, not just the "main" one.
 
-## 6. Separate data retrieval from business logic
+## 7. Separate data retrieval from business logic
 
 Don't mix "go get the data" with "decide what to do with the data" in the same procedure. The retrieval is trivial and not worth testing (`Customer.Get`, `Customer.FindSet`, etc. are framework code — they work). The decision is what you actually want to test.
 
@@ -210,29 +255,29 @@ Split a method that does both into:
 
 Tests target the second one with a temporary record holding the exact scenario being tested.
 
-## 7. Loop bodies are their own procedures
+## 8. Loop bodies are their own procedures
 
 Anything that happens inside `repeat ... until`, `for`, `foreach`, or a `while` loop is extracted into its own procedure that takes the loop variable (and any context) as parameters. The loop itself contains exactly one call.
 
 This makes the per-iteration logic independently testable without standing up a multi-row dataset.
 
-## 8. Pure functions whenever possible
+## 9. Pure functions whenever possible
 
 Prefer procedures that take inputs and return outputs without reading or writing global/database state. When a procedure must touch state, push the state-touching to the edges and keep the core decision logic pure.
 
 A pure-ish helper that takes a `Record` (even by `var`) and returns a value or only mutates that record's in-memory fields — without `Get`, `FindSet`, `Insert`, `Modify`, or calling other state-touching code — is the goal. Save the `Modify()` for the caller.
 
-## 9. Logic codeunits are stateless
+## 10. Functional codeunits are stateless
 
-A Logic codeunit must not declare global `var` state — no fields, no caches, no `SingleInstance`, no "current" record kept between calls. Every method takes everything it needs as parameters and returns or mutates by-ref what it produces.
+No functional codeunit — Logic codeunit (triplet) or implementation codeunit (doublet) — may declare global `var` state. No fields, no caches, no `SingleInstance`, no "current" record kept between calls. Every method takes everything it needs as parameters and returns or mutates by-ref what it produces.
 
 **Why:** global state makes a codeunit's behavior depend on call order. That forces tests into setup-and-teardown ceremony and turns bugs into "only reproducible after the exact prior sequence." A stateless codeunit is just a collection of functions of their inputs — trivially testable, trivially reasoned about.
 
-The **Factory codeunit is the only exception**: it holds the registered implementations and is therefore `SingleInstance = true`. No other codeunit gets this exception — not Logic codeunits, not helpers, not "managers."
+The **Factory codeunit is the only exception**: it holds the registered implementations and is therefore `SingleInstance = true`. No other codeunit gets this exception — not Logic codeunits, not doublet implementations, not helpers, not "managers."
 
-If you find yourself wanting a global var on a Logic codeunit, the data belongs in a `Record` passed by-ref, in a return value, or it's accidental coupling that should be removed.
+If you find yourself wanting a global var on a functional codeunit, the data belongs in a `Record` passed by-ref, in a return value, or it's accidental coupling that should be removed.
 
-## 10. Error messages: name only deterministic, useful values
+## 11. Error messages: name only deterministic, useful values
 
 An error message is a tool to help the user recover. Specificity in an error is justified only when the specific value is **(a) deterministically known** to the procedure at that point **and (b) represents what the user actually needs to know**. If either test fails, drop the value and emit a generic message that names only what is determinate and useful.
 
@@ -273,7 +318,7 @@ The message names the parent (deterministic from the input parameter; useful bec
 
 Before adding a value to an error message, ask: **what does the user need to know to recover?** If the answer is "the relationship is blocking them," a generic message is enough. Reach for specificity only when there is exactly one offending entity **and** the user genuinely needs its identity to act.
 
-## 11. Object names: quote only when they contain whitespace
+## 12. Object names: quote only when they contain whitespace
 
 AL only requires double quotes around an object name when the name contains a space (or another character invalid in a bare identifier). Single-word names — `Author`, `IAuthor`, `Factory`, `Foo` — must be written **unquoted**. Never wrap a single-word name in quotes "for consistency" or to mimic style seen elsewhere — `"Author"` and `"IAuthor"` are wrong.
 
@@ -297,8 +342,9 @@ This rule applies everywhere an object name appears: object declarations, `imple
 ## File and naming conventions
 
 - Interface file: `<Name>.Interface.al`, declaring `interface <Prefix> I<Name>` (quote the whole name only if `<Prefix> I<Name>` contains whitespace — e.g. `"DEM IAuthor"` is quoted, plain `IAuthor` is not).
-- Logic codeunit file: `<Name>.Logic.Codeunit.al`, declaring `codeunit <id> <Prefix> <Name> implements <Prefix> I<Name>` (same quoting rule).
-- The source (table/page/etc.) lives alongside its interface and logic codeunit in the same folder.
+- Triplet Logic codeunit file: `<Name>.Logic.Codeunit.al`, declaring `codeunit <id> <Prefix> <Name> implements <Prefix> I<Name>` (same quoting rule). The `.Logic.` infix marks the codeunit as code-behind for a source object.
+- Doublet codeunit file: `<Name>.Codeunit.al`, declaring `codeunit <id> <Prefix> <Name> implements <Prefix> I<Name>` (same quoting rule). No `.Logic.` infix, since a doublet is not code-behind for anything.
+- The source (table/page/etc.) lives alongside its interface and Logic codeunit in the same folder.
 - Pick up the existing object-name prefix (e.g. `DEM`, `XYZ`) from the project's other objects — don't invent one.
 
 A single triplet looks like this on disk:
@@ -310,7 +356,15 @@ Book/
     Book.Logic.Codeunit.al
 ```
 
-When the entity has multiple source objects (e.g. a table plus its Card and List pages), all of its triplets live under a single feature-named parent folder — see rule 3 for the full grouping rules and the deeper-hierarchy examples (documents, sub-features).
+A single doublet looks like this on disk:
+
+```
+Pricing Service/
+    IPricingService.Interface.al
+    PricingService.Codeunit.al
+```
+
+When the entity has multiple source objects (e.g. a table plus its Card and List pages), all of its triplets — and any doublets that belong to the same feature — live under a single feature-named parent folder. See rule 4 for the full grouping rules and the deeper-hierarchy examples (documents, sub-features).
 
 ## When in doubt
 
