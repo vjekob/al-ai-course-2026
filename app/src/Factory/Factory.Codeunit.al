@@ -21,6 +21,8 @@ codeunit 50118 Factory
         LibrarySetupCardImplementationDefined: Boolean;
         NoSeriesImplementation: Interface INoSeries;
         NoSeriesImplementationDefined: Boolean;
+        PageRunnerImplementation: Interface IPageRunner;
+        PageRunnerImplementationDefined: Boolean;
         LibraryActivitiesImplementation: Interface ILibraryActivities;
         LibraryActivitiesImplementationDefined: Boolean;
         BookJournalTemplateImplementation: Interface IBookJournalTemplate;
@@ -31,6 +33,10 @@ codeunit 50118 Factory
         BookJournalImplementationDefined: Boolean;
         BookJournalLineImplementation: Interface IBookJournalLine;
         BookJournalLineImplementationDefined: Boolean;
+        BookJournalPostLineImplementation: Interface IBookJournalPostLine;
+        BookJournalPostLineImplementationDefined: Boolean;
+        BookJournalPostBatchImplementation: Interface IBookJournalPostBatch;
+        BookJournalPostBatchImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -152,6 +158,21 @@ codeunit 50118 Factory
         NoSeriesImplementationDefined := true;
     end;
 
+    internal procedure PageRunner(): Interface IPageRunner
+    var
+        DefaultImplementation: Codeunit PageRunner;
+    begin
+        if PageRunnerImplementationDefined then
+            exit(PageRunnerImplementation);
+        exit(DefaultImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IPageRunner)
+    begin
+        PageRunnerImplementation := Implementation;
+        PageRunnerImplementationDefined := true;
+    end;
+
     internal procedure LibraryActivities(): Interface ILibraryActivities
     var
         DefaultImplementation: Codeunit "Library Activities Logic";
@@ -225,5 +246,35 @@ codeunit 50118 Factory
     begin
         BookJournalLineImplementation := Implementation;
         BookJournalLineImplementationDefined := true;
+    end;
+
+    internal procedure BookJournalPostLine(): Interface IBookJournalPostLine
+    var
+        DefaultImplementation: Codeunit "Book Journal Post Line";
+    begin
+        if not BookJournalPostLineImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalPostLineImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournalPostLine)
+    begin
+        BookJournalPostLineImplementation := Implementation;
+        BookJournalPostLineImplementationDefined := true;
+    end;
+
+    internal procedure BookJournalPostBatch(): Interface IBookJournalPostBatch
+    var
+        DefaultImplementation: Codeunit "Book Journal Post Batch";
+    begin
+        if not BookJournalPostBatchImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(BookJournalPostBatchImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface IBookJournalPostBatch)
+    begin
+        BookJournalPostBatchImplementation := Implementation;
+        BookJournalPostBatchImplementationDefined := true;
     end;
 }

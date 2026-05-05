@@ -65,6 +65,66 @@ codeunit 99190 "Book Journal Logic Test"
     end;
 
     [Test]
+    procedure LookupBatch_UserCancels_LeavesCurrentNamesAndFilterUnchanged()
+    var
+        BookJournalLine: Record "Book Journal Line" temporary;
+        SUT: Codeunit "Book Journal Logic";
+        PageRunnerMock: Codeunit "PageRunner Mock";
+        Factory: Codeunit Factory;
+        CurrentTemplateName: Code[10];
+        CurrentBatchName: Code[10];
+    begin
+        // Arrange
+        Factory.Implement(PageRunnerMock);
+        PageRunnerMock.Expect_RunJournalBatchPage(Action::Cancel);
+        CurrentTemplateName := 'TPL';
+        CurrentBatchName := 'BAT';
+
+        // Act
+        SUT.LookupBatch(BookJournalLine, CurrentTemplateName, CurrentBatchName);
+
+        // Assert
+        Assert.AreEqual('TPL', CurrentTemplateName, 'LookupBatch must keep current template when lookup is canceled.');
+        Assert.AreEqual('BAT', CurrentBatchName, 'LookupBatch must keep current batch when lookup is canceled.');
+        Assert.IsTrue(PageRunnerMock.IsInvoked_RunJournalBatchPage(), 'LookupBatch must invoke RunJournalBatchPage.');
+        BookJournalLine.FilterGroup(2);
+        Assert.AreEqual('', BookJournalLine.GetFilter("Journal Template Name"),
+            'LookupBatch must not apply picked-batch filter when lookup is canceled.');
+        Assert.AreEqual('', BookJournalLine.GetFilter("Journal Batch Name"),
+            'LookupBatch must not apply picked-batch filter when lookup is canceled.');
+    end;
+
+    [Test]
+    procedure LookupBatch_UserSelectsBatch_UpdatesCurrentNamesAndAppliesPickedFilter()
+    var
+        BookJournalLine: Record "Book Journal Line" temporary;
+        SUT: Codeunit "Book Journal Logic";
+        PageRunnerMock: Codeunit "PageRunner Mock";
+        Factory: Codeunit Factory;
+        CurrentTemplateName: Code[10];
+        CurrentBatchName: Code[10];
+    begin
+        // Arrange
+        Factory.Implement(PageRunnerMock);
+        PageRunnerMock.Expect_RunJournalBatchPage(Action::LookupOK);
+        CurrentTemplateName := 'TPL';
+        CurrentBatchName := 'BAT';
+
+        // Act
+        SUT.LookupBatch(BookJournalLine, CurrentTemplateName, CurrentBatchName);
+
+        // Assert
+        Assert.AreEqual('TPL', CurrentTemplateName, 'LookupBatch should keep current template when picked batch is unchanged.');
+        Assert.AreEqual('BAT', CurrentBatchName, 'LookupBatch should keep current batch when picked batch is unchanged.');
+        Assert.IsTrue(PageRunnerMock.IsInvoked_RunJournalBatchPage(), 'LookupBatch must invoke RunJournalBatchPage.');
+        BookJournalLine.FilterGroup(2);
+        Assert.AreEqual('TPL', BookJournalLine.GetFilter("Journal Template Name"),
+            'LookupBatch must apply picked template filter on success.');
+        Assert.AreEqual('BAT', BookJournalLine.GetFilter("Journal Batch Name"),
+            'LookupBatch must apply picked batch filter on success.');
+    end;
+
+    [Test]
     procedure ApplyPickedBatch_BatchHoldsTemplateAndName_PropagatesNamesAndAppliesFilter()
     var
         BookJournalLine: Record "Book Journal Line" temporary;
@@ -137,5 +197,29 @@ codeunit 99190 "Book Journal Logic Test"
 
         // Assert
         Assert.ExpectedError('Book Journal Batch');
+    end;
+
+    [Test]
+    procedure PostBatch_AnyCurrentBatch_DelegatesToBookJournalPostBatchService()
+    var
+        BookJournalLine: Record "Book Journal Line" temporary;
+        SUT: Codeunit "Book Journal Logic";
+        PostBatchMock: Codeunit "Book Journal Post Batch Mock";
+        Factory: Codeunit Factory;
+    begin
+        // Arrange
+        Factory.Implement(PostBatchMock);
+
+        // Act
+        SUT.PostBatch(BookJournalLine, 'TPL', 'BAT');
+
+        // Assert
+        Assert.IsTrue(PostBatchMock.IsInvokedWith_Post('TPL', 'BAT'),
+            'PostBatch must delegate to IBookJournalPostBatch through Factory with current template and batch.');
+        BookJournalLine.FilterGroup(2);
+        Assert.AreEqual('TPL', BookJournalLine.GetFilter("Journal Template Name"),
+            'PostBatch must apply journal template filter after delegating posting.');
+        Assert.AreEqual('BAT', BookJournalLine.GetFilter("Journal Batch Name"),
+            'PostBatch must apply journal batch filter after delegating posting.');
     end;
 }

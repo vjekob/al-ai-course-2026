@@ -15,7 +15,7 @@ codeunit 50156 "Book Journal Logic" implements IBookJournal
         BookJournalBatch: Record "Book Journal Batch";
     begin
         PrepareBatchPicker(BookJournalBatch, CurrentTemplateName, CurrentBatchName);
-        if Page.RunModal(0, BookJournalBatch) <> Action::LookupOK then
+        if PageRunner().RunJournalBatchPage(BookJournalBatch) <> Action::LookupOK then
             exit;
         ApplyPickedBatch(BookJournalLine, BookJournalBatch, CurrentTemplateName, CurrentBatchName);
     end;
@@ -25,6 +25,12 @@ codeunit 50156 "Book Journal Logic" implements IBookJournal
         BookJournalBatch: Record "Book Journal Batch";
     begin
         ValidateBatch(BookJournalLine, BookJournalBatch, CurrentTemplateName, CurrentBatchName);
+    end;
+
+    procedure PostBatch(var BookJournalLine: Record "Book Journal Line"; CurrentTemplateName: Code[10]; CurrentBatchName: Code[10])
+    begin
+        BookJournalPostBatch().Post(BookJournalLine, CurrentTemplateName, CurrentBatchName);
+        ApplyFilter(BookJournalLine, CurrentTemplateName, CurrentBatchName);
     end;
 
     internal procedure OpenJournal(var BookJournalLine: Record "Book Journal Line"; var BookJournalTemplate: Record "Book Journal Template"; var BookJournalBatch: Record "Book Journal Batch"; var CurrentTemplateName: Code[10]; var CurrentBatchName: Code[10])
@@ -62,5 +68,19 @@ codeunit 50156 "Book Journal Logic" implements IBookJournal
         BookJournalLine.SetRange("Journal Template Name", TemplateName);
         BookJournalLine.SetRange("Journal Batch Name", BatchName);
         BookJournalLine.FilterGroup(0);
+    end;
+
+    local procedure BookJournalPostBatch(): Interface IBookJournalPostBatch
+    var
+        Factory: Codeunit Factory;
+    begin
+        exit(Factory.BookJournalPostBatch());
+    end;
+
+    local procedure PageRunner(): Interface IPageRunner
+    var
+        Factory: Codeunit Factory;
+    begin
+        exit(Factory.PageRunner());
     end;
 }

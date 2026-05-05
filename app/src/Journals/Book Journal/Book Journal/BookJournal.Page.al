@@ -67,6 +67,26 @@ page 50145 "Book Journal"
         }
     }
 
+    actions
+    {
+        area(Processing)
+        {
+            action(Post)
+            {
+                ApplicationArea = All;
+                Caption = 'Post';
+                Image = Post;
+                ToolTip = 'Post the currently selected journal batch.';
+
+                trigger OnAction()
+                begin
+                    Logic().PostBatch(Rec, CurrentTemplateName, CurrentBatchName);
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
+
     trigger OnOpenPage()
     begin
         Logic().OpenJournal(Rec, CurrentTemplateName, CurrentBatchName);
