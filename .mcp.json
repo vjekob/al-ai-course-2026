@@ -1,0 +1,18 @@
+﻿{
+    "mcpServers":  {
+                       "al-mcp-bridge":  {
+                                             "url":  "http://127.0.0.1:39127/",
+                                             "type":  "http"
+                                         },
+                       "al":  {
+                                  "command":  "C:\\Users\\vjeko\\.vscode\\extensions\\ms-dynamics-smb.al-17.0.2273547\\bin\\win32\\altool.exe",
+                                  "args":  [
+                                               "launchmcpserver",
+                                               "--transport",
+                                               "stdio",
+                                               "S:\\Demos\\al-ai-course-2026\\app",
+                                               "S:\\Demos\\al-ai-course-2026\\test"
+                                           ]
+                              }
+                   }
+}

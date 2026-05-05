@@ -1,0 +1,31 @@
+{
+    "name": "Library Management Ruleset",
+    "description": "Custom ruleset for the Library Management demo application, used in AL+AI development workshop.",
+    "rules": [
+        {
+            "id": "AA0021",
+            "action": "None",
+            "justification": "This rule is irrelevant for agentic development."
+        },
+        {
+            "id": "AA0215",
+            "action": "None",
+            "justification": "I don't want my environment to tell me how to logically name my files."
+        },
+        {
+            "id": "AA0248",
+            "action": "None",
+            "justification": "This is not what `this` is for. The guys over at Lyngby got it a bit wrong. Before we had `this` it was find to not having to refer to the codeunit without it, now it's suddenly mandatory? `this` only serves the self-reference purpose for dependency injection, nothing else."
+        },
+        {
+            "id": "PTE0012",
+            "action": "None",
+            "justification": "What is `internalsVisibleTo` if not to make internal members visible to other extensions? This rule is just wrong. If I want to use `internal` for my members for being able to test them. Until we get proper test code isolation, mocking, and fake database framework, linter has no business complaining to me about this."
+        },
+        {
+            "id": "PTE0025",
+            "action": "None",
+            "justification": "For this demo, we use namespaces. Namespaces are meant to resolve this issue, so I object to this issue on principle. In your projects you do what you do, but in my projects I ignore this. If I don't ignore this, then why the heck do I have to use namespaces?"
+        }
+    ]
+}
