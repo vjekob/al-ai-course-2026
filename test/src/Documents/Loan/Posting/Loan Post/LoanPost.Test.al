@@ -237,6 +237,38 @@ codeunit 99230 "Loan Post Test"
     end;
 
     [Test]
+    procedure Post_MultipleLoanLinesWithRealPostLine_RegisterSpansFromFirstToLastEntry()
+    var
+        LoanHeader: Record "Loan Header" temporary;
+        LoanLine: Record "Loan Line" temporary;
+        PostedLoanHeader: Record "Posted Loan Header" temporary;
+        PostedLoanLine: Record "Posted Loan Line" temporary;
+        BookJournalLine: Record "Book Journal Line" temporary;
+        BookJournalBatch: Record "Book Journal Batch" temporary;
+        BookJournalTemplate: Record "Book Journal Template" temporary;
+        BookLedgerEntry: Record "Book Ledger Entry" temporary;
+        BookRegister: Record "Book Register" temporary;
+        SUT: Codeunit "Loan Post";
+        PostLineService: Codeunit "Book Journal Post Line";
+    begin
+        // Arrange
+        InsertLoanHeader(LoanHeader, 'L008', 'M001', DMY2Date(8, 5, 2026), DMY2Date(8, 5, 2026), DMY2Date(26, 5, 2026), DMY2Date(22, 5, 2026), 'EXT008', 'R008', 'Range');
+        InsertLoanLine(LoanLine, 'L008', 10000, Enum::"Loan Line Type"::Loan, 'B001', 'Book One', 1, DMY2Date(22, 5, 2026), 0);
+        InsertLoanLine(LoanLine, 'L008', 20000, Enum::"Loan Line Type"::Loan, 'B002', 'Book Two', 1, DMY2Date(23, 5, 2026), 0);
+
+        // Act
+        SUT.Post(LoanHeader, LoanLine, PostedLoanHeader, PostedLoanLine, BookJournalLine, BookJournalBatch, BookJournalTemplate, BookLedgerEntry, BookRegister, PostLineService);
+
+        // Assert
+        BookRegister.Reset();
+        Assert.RecordCount(BookRegister, 1);
+        BookRegister.FindFirst();
+        Assert.AreEqual(1, BookRegister."From Entry No.", 'Register must start at first posted entry no. for multi-line posting.');
+        Assert.AreEqual(2, BookRegister."To Entry No.", 'Register must end at last posted entry no. for multi-line posting.');
+        Assert.IsTrue(BookRegister."From Entry No." < BookRegister."To Entry No.", 'Multi-line posting must produce a register range where From is less than To.');
+    end;
+
+    [Test]
     procedure Post_ReturnLine_InvokesPostLineAndCreatesPostedReturnLine()
     var
         LoanHeader: Record "Loan Header" temporary;

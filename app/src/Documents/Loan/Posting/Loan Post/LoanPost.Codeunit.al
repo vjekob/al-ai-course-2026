@@ -111,17 +111,10 @@ codeunit 50161 "Loan Post" implements ILoanPost
         BookRegister."To Entry No." := ToEntryNo;
         BookRegister."Creation Date" := CurrentDateTime();
         BookRegister."Source Code" := BookJournalTemplate."Source Code";
-        BookRegister."Reason Code" := ResolveRegisterReasonCode(BookJournalBatch, BookJournalTemplate);
+        BookRegister."Reason Code" := BookJournalBatch."Reason Code";
         BookRegister."Journal Batch Name" := BookJournalBatch.Name;
         BookRegister."User ID" := CopyStr(UserId(), 1, MaxStrLen(BookRegister."User ID"));
         BookRegister.Insert();
-    end;
-
-    local procedure ResolveRegisterReasonCode(var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"): Code[10]
-    begin
-        if BookJournalBatch."Reason Code" <> '' then
-            exit(BookJournalBatch."Reason Code");
-        exit(BookJournalTemplate."Reason Code");
     end;
 
     local procedure PostLoanLine(var LoanHeader: Record "Loan Header"; var LoanLine: Record "Loan Line"; var BookJournalLine: Record "Book Journal Line"; var BookJournalBatch: Record "Book Journal Batch"; var BookJournalTemplate: Record "Book Journal Template"; var BookLedgerEntry: Record "Book Ledger Entry"; PostLineService: Interface IBookJournalPostLine): Integer
