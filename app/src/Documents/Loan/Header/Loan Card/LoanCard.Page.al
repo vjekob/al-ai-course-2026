@@ -41,4 +41,31 @@ page 50138 "Loan Card"
             }
         }
     }
+
+    actions
+    {
+        area(Processing)
+        {
+            action(Post)
+            {
+                ApplicationArea = All;
+                Caption = 'Post';
+                Image = Post;
+                ToolTip = 'Post this loan document.';
+
+                trigger OnAction()
+                begin
+                    LoanPost().Post(Rec);
+                    CurrPage.Close();
+                end;
+            }
+        }
+    }
+
+    local procedure LoanPost(): Interface ILoanPost
+    var
+        Factory: Codeunit Factory;
+    begin
+        exit(Factory.LoanPost());
+    end;
 }

@@ -37,6 +37,8 @@ codeunit 50118 Factory
         BookJournalPostLineImplementationDefined: Boolean;
         BookJournalPostBatchImplementation: Interface IBookJournalPostBatch;
         BookJournalPostBatchImplementationDefined: Boolean;
+        LoanPostImplementation: Interface ILoanPost;
+        LoanPostImplementationDefined: Boolean;
 
     internal procedure Author(): Interface IAuthor
     var
@@ -276,5 +278,20 @@ codeunit 50118 Factory
     begin
         BookJournalPostBatchImplementation := Implementation;
         BookJournalPostBatchImplementationDefined := true;
+    end;
+
+    internal procedure LoanPost(): Interface ILoanPost
+    var
+        DefaultImplementation: Codeunit "Loan Post";
+    begin
+        if not LoanPostImplementationDefined then
+            Implement(DefaultImplementation);
+        exit(LoanPostImplementation);
+    end;
+
+    internal procedure Implement(Implementation: Interface ILoanPost)
+    begin
+        LoanPostImplementation := Implementation;
+        LoanPostImplementationDefined := true;
     end;
 }
